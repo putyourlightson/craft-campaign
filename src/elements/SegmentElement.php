@@ -336,6 +336,10 @@ class SegmentElement extends Element
      */
     public function canView(User $user): bool
     {
+        if (!Campaign::$plugin->getIsPro()) {
+            return false;
+        }
+
         if (parent::canView($user)) {
             return true;
         }
@@ -349,6 +353,10 @@ class SegmentElement extends Element
      */
     public function canSave(User $user): bool
     {
+        if (!Campaign::$plugin->getIsPro()) {
+            return false;
+        }
+
         if (parent::canSave($user)) {
             return true;
         }
@@ -371,6 +379,10 @@ class SegmentElement extends Element
      */
     public function canDelete(User $user): bool
     {
+        if (!Campaign::$plugin->getIsPro()) {
+            return false;
+        }
+
         if (parent::canDelete($user)) {
             return true;
         }
