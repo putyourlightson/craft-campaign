@@ -182,8 +182,7 @@ class RecurringScheduleModel extends ScheduleModel
             2 => 'second',
             3 => 'third',
             4 => 'fourth',
-            5 => 'fifth',
-            default => '',
+            default => 'fifth',
         };
 
         return in_array($week, $this->weeksOfMonth, true);
