@@ -29,10 +29,14 @@ use craft\helpers\UrlHelper;
 use craft\log\MonologTarget;
 use craft\mail\Message;
 use craft\mail\transportadapters\Sendmail;
+use craft\mcp\elements\ElementAdapterRegistry;
+use craft\mcp\events\ElementSerializing;
+use craft\mcp\serializers\ElementSerializer;
 use craft\models\FieldLayout;
 use craft\services\Dashboard;
 use craft\services\Elements;
 use craft\services\Fields;
+use craft\services\Mcp;
 use craft\services\Plugins;
 use craft\services\ProjectConfig;
 use craft\services\Sites;
@@ -63,6 +67,12 @@ use putyourlightson\campaign\integrations\feedme\CampaignFeedMeElement;
 use putyourlightson\campaign\integrations\feedme\ContactFeedMeElement;
 use putyourlightson\campaign\integrations\feedme\MailingListFeedMeElement;
 use putyourlightson\campaign\mail\CampaignMailer;
+use putyourlightson\campaign\mcp\CampaignAdapter;
+use putyourlightson\campaign\mcp\ContactAdapter;
+use putyourlightson\campaign\mcp\MailingListAdapter;
+use putyourlightson\campaign\mcp\ReportTools;
+use putyourlightson\campaign\mcp\SegmentAdapter;
+use putyourlightson\campaign\mcp\SendoutAdapter;
 use putyourlightson\campaign\models\CampaignTypeModel;
 use putyourlightson\campaign\models\MailingListTypeModel;
 use putyourlightson\campaign\models\SettingsModel;
@@ -187,7 +197,7 @@ class Campaign extends Plugin
     /**
      * @inheritdoc
      */
-    public string $schemaVersion = '3.9.0';
+    public string $schemaVersion = '3.11.0';
 
     /**
      * @inheritdoc
@@ -215,6 +225,8 @@ class Campaign extends Plugin
         $this->registerVariables();
         $this->registerLogTarget();
         $this->registerElementTypes();
+        $this->registerMcpElementAdapters();
+        $this->registerMcpTools();
         $this->registerFieldTypes();
         $this->registerAfterInstallEvent();
         $this->registerProjectConfigListeners();
@@ -531,6 +543,57 @@ class Campaign extends Plugin
                 $event->types[] = MailingListElement::class;
                 $event->types[] = SegmentElement::class;
                 $event->types[] = SendoutElement::class;
+            }
+        );
+    }
+
+    /**
+     * Registers MCP element adapters when supported by Craft.
+     */
+    private function registerMcpElementAdapters(): void
+    {
+        if (!class_exists(ElementAdapterRegistry::class)) {
+            return;
+        }
+
+        $adapters = [
+            CampaignAdapter::class,
+            ContactAdapter::class,
+            MailingListAdapter::class,
+            SegmentAdapter::class,
+            SendoutAdapter::class,
+        ];
+
+        Event::on(ElementAdapterRegistry::class, ElementAdapterRegistry::EVENT_REGISTER_ADAPTERS,
+            static function(RegisterComponentTypesEvent $event) use ($adapters) {
+                $event->types = [...$event->types, ...$adapters];
+            }
+        );
+
+        Event::on(ElementSerializer::class, ElementSerializer::EVENT_SERIALIZING,
+            static function(ElementSerializing $event) {
+                // Tracking identifiers can authorise actions on Campaign’s public endpoints.
+                if ($event->element instanceof ContactElement) {
+                    unset($event->serializedData['cid']);
+                } elseif ($event->element instanceof SendoutElement) {
+                    unset($event->serializedData['sid']);
+                }
+            }
+        );
+    }
+
+    /**
+     * Registers MCP tools when supported by Craft.
+     */
+    private function registerMcpTools(): void
+    {
+        if (!class_exists(Mcp::class)) {
+            return;
+        }
+
+        Event::on(Mcp::class, Mcp::EVENT_REGISTER_CAPABILITY_TYPES,
+            static function(RegisterComponentTypesEvent $event) {
+                $event->types[] = ReportTools::class;
             }
         );
     }

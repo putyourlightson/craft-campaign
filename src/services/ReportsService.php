@@ -7,6 +7,7 @@ namespace putyourlightson\campaign\services;
 
 use Craft;
 use craft\base\Component;
+use craft\db\ActiveQuery;
 use craft\db\ActiveRecord;
 use craft\db\Query;
 use craft\db\Table;
@@ -33,6 +34,7 @@ use putyourlightson\campaign\records\ContactMailingListRecord;
 use putyourlightson\campaign\records\ContactRecord;
 use putyourlightson\campaign\records\LinkRecord;
 use putyourlightson\campaign\records\SendoutRecord;
+use yii\db\Expression;
 
 /**
  * @property-read array $contactsReportData
@@ -103,20 +105,28 @@ class ReportsService extends Component
             ->orderBy(['sendDate' => SORT_ASC])
             ->all();
 
-        // Get date first sent
-        /** @var ContactCampaignRecord|null $contactCampaignRecord */
-        $contactCampaignRecord = ContactCampaignRecord::find()
+        $data['dateFirstSent'] = $this->getCampaignFirstSentDate($campaignId);
+
+        $data['hasChart'] = ContactCampaignRecord::find()
             ->where(['campaignId' => $campaignId])
-            ->orderBy(['dateCreated' => SORT_ASC])
-            ->limit(1)
-            ->one();
-
-        $data['dateFirstSent'] = $contactCampaignRecord === null ? null : DateTimeHelper::toDateTime($contactCampaignRecord->dateCreated);
-
-        // Check if chart exists
-        $data['hasChart'] = count($this->getCampaignContactActivity($campaignId, 'opened', 1)) > 0;
+            ->andWhere(['not', ['opened' => null]])
+            ->exists();
 
         return $data;
+    }
+
+    /**
+     * Returns the date of the campaign’s first send.
+     */
+    public function getCampaignFirstSentDate(int $campaignId): ?DateTime
+    {
+        $dateCreated = ContactCampaignRecord::find()
+            ->select(['dateCreated'])
+            ->where(['campaignId' => $campaignId])
+            ->orderBy(['dateCreated' => SORT_ASC])
+            ->scalar();
+
+        return DateTimeHelper::toDateTime($dateCreated) ?: null;
     }
 
     /**
@@ -139,7 +149,7 @@ class ReportsService extends Component
      *
      * @return ContactCampaignModel[]
      */
-    public function getCampaignRecipients(int $campaignId, int $sendoutId = null): array
+    public function getCampaignRecipients(int $campaignId, int $sendoutId = null, ?int $limit = null, int $offset = 0): array
     {
         $condition = ['contactCampaigns.campaignId' => $campaignId];
 
@@ -154,7 +164,9 @@ class ReportsService extends Component
             ->innerJoin(['sendouts' => SendoutRecord::tableName()], '[[sendouts.id]] = [[sendoutId]]')
             ->innerJoin(['elements_sites' => Table::ELEMENTS_SITES], '[[elements_sites.elementId]] = [[sendoutId]]')
             ->where($condition)
-            ->orderBy(['sent' => SORT_DESC])
+            ->orderBy(['sent' => SORT_DESC, 'contactCampaigns.id' => SORT_DESC])
+            ->limit($limit)
+            ->offset($offset)
             ->all();
 
         $contactCampaigns = [];
@@ -177,51 +189,63 @@ class ReportsService extends Component
      *
      * @return ContactActivityModel[]
      */
-    public function getCampaignContactActivity(int $campaignId, string $interaction = null, int $limit = null): array
+    public function getCampaignContactActivity(int $campaignId, string $interaction = null, int $limit = null, int $offset = 0): array
     {
-        $condition = ['contactCampaigns.campaignId' => $campaignId];
+        if ($interaction && !in_array($interaction, ContactCampaignModel::INTERACTIONS, true)) {
+            return [];
+        }
 
-        // If no interaction was specified then set check for any interaction that is not null
-        $interactionCondition = [
-            'not',
-            $interaction ? ['contactCampaigns.' . $interaction => null] : [
-                'or',
-                [
-                    'contactCampaigns.opened' => null,
-                    'contactCampaigns.clicked' => null,
-                    'contactCampaigns.unsubscribed' => null,
-                    'contactCampaigns.complained' => null,
-                    'contactCampaigns.bounced' => null,
-                ],
-            ],
-        ];
+        $events = $this->campaignInteractionQuery($campaignId, $interaction ?: ContactCampaignModel::INTERACTIONS[0]);
+
+        if (!$interaction) {
+            foreach (array_slice(ContactCampaignModel::INTERACTIONS, 1) as $type) {
+                $events->union($this->campaignInteractionQuery($campaignId, $type), true);
+            }
+        }
 
         $results = (new Query())
-            ->select(['contactCampaigns.*', 'contacts.email', 'elements.dateDeleted'])
-            ->from(['contactCampaigns' => ContactCampaignRecord::tableName()])
-            ->innerJoin(['contacts' => ContactRecord::tableName()], '[[contacts.id]] = [[contactId]]')
-            ->innerJoin(['elements' => Table::ELEMENTS], '[[elements.id]] = [[contactId]]')
-            ->where($condition)
-            ->andWhere($interactionCondition)
-            ->orderBy(['dateUpdated' => SORT_DESC])
+            ->select(['contactCampaigns.*', 'contacts.email', 'events.interaction'])
+            ->from(['events' => $events])
+            ->innerJoin(['contactCampaigns' => ContactCampaignRecord::tableName()], '[[contactCampaigns.id]] = [[events.id]]')
+            ->innerJoin(['contacts' => ContactRecord::tableName()], '[[contacts.id]] = [[contactCampaigns.contactId]]')
+            ->orderBy([
+                'events.eventDate' => SORT_DESC,
+                'events.interaction' => SORT_ASC,
+                'events.id' => SORT_DESC,
+            ])
+            ->limit($limit)
+            ->offset($offset)
             ->all();
 
-        $contactCampaigns = [];
+        $activity = [];
 
         foreach ($results as $result) {
             $contactCampaign = new ContactCampaignModel();
             $contactCampaign->setAttributes($result, false);
             $contactCampaign->contactEmail = $result['email'];
 
-            if ($result['dateDeleted'] === null) {
-                $contactCampaign->contactReportUrl = UrlHelper::cpUrl('campaign/reports/contacts/' . $result['contactId']);
-            }
+            $contactCampaign->contactReportUrl = UrlHelper::cpUrl('campaign/reports/contacts/' . $result['contactId']);
 
-            $contactCampaigns[] = $contactCampaign;
+            $type = $result['interaction'];
+            $activity[] = $this->createContactActivity($contactCampaign, $type, $contactCampaign->{$type});
         }
 
-        // Return contact activity
-        return $this->getActivity($contactCampaigns, $interaction, $limit);
+        return $activity;
+    }
+
+    /**
+     * Selects the events for one interaction so they can be combined with the other types.
+     */
+    private function campaignInteractionQuery(int $campaignId, string $interaction): ActiveQuery
+    {
+        return ContactCampaignRecord::find()
+            ->select([
+                'id',
+                'eventDate' => $interaction,
+                'interaction' => new Expression(Craft::$app->getDb()->quoteValue($interaction)),
+            ])
+            ->where(['campaignId' => $campaignId])
+            ->andWhere(['not', [$interaction => null]]);
     }
 
     /**
@@ -229,13 +253,14 @@ class ReportsService extends Component
      *
      * @return LinkModel[]
      */
-    public function getCampaignLinks(int $campaignId, int $limit = null): array
+    public function getCampaignLinks(int $campaignId, int $limit = null, int $offset = 0): array
     {
         /** @var LinkRecord[] $linkRecords */
         $linkRecords = LinkRecord::find()
             ->where(['campaignId' => $campaignId])
-            ->orderBy(['clicked' => SORT_DESC, 'clicks' => SORT_DESC])
+            ->orderBy(['clicked' => SORT_DESC, 'clicks' => SORT_DESC, 'id' => SORT_ASC])
             ->limit($limit)
+            ->offset($offset)
             ->all();
 
         $links = [];
@@ -718,19 +743,7 @@ class ReportsService extends Component
 
             foreach ($interactionTypes as $key => $interactionType) {
                 if ($model->{$interactionType} !== null) {
-                    $contactActivityModel = new ContactActivityModel([
-                        'model' => $model,
-                        'interaction' => $interactionType,
-                        'date' => $model->{$interactionType},
-                        'links' => $interactionType == 'clicked' ? $model->getLinks() : [],
-                        'count' => 1,
-                    ]);
-
-                    if ($interactionType == 'opened') {
-                        $contactActivityModel->count = $model->opens;
-                    } elseif ($interactionType == 'clicked') {
-                        $contactActivityModel->count = $model->clicks;
-                    }
+                    $contactActivityModel = $this->createContactActivity($model, $interactionType, $model->{$interactionType});
 
                     if (!empty($model->sourceType)) {
                         switch ($model->sourceType) {
@@ -755,11 +768,22 @@ class ReportsService extends Component
         krsort($activity);
 
         // Enforce the limit
-        if ($limit !== null) {
-            $activity = array_slice($activity, 0, $limit);
-        }
+        return $limit === null ? $activity : array_slice($activity, 0, $limit);
+    }
 
-        return $activity;
+    private function createContactActivity(ContactCampaignModel|ContactMailingListModel $model, string $interaction, DateTime $date): ContactActivityModel
+    {
+        return new ContactActivityModel([
+            'model' => $model,
+            'interaction' => $interaction,
+            'date' => $date,
+            'links' => $interaction === 'clicked' ? $model->getLinks() : [],
+            'count' => match ($interaction) {
+                'opened' => $model->opens,
+                'clicked' => $model->clicks,
+                default => 1,
+            },
+        ]);
     }
 
     /**

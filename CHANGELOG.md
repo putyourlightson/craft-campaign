@@ -1,5 +1,10 @@
 # Release Notes for Campaign
 
+## 3.11.0 - Unreleased
+
+- Added support for reading and managing campaigns, contacts, mailing lists, segments and sendouts through Craft’s MCP element tools.
+- Added read-only MCP tools for campaign reports, including engagement by link.
+
 ## 3.10.4 - 2026-11-05
 
 - Fixed a bug in which contacts imported across multiple batches could be missing from search results ([#574](https://github.com/putyourlightson/craft-campaign/issues/574)).

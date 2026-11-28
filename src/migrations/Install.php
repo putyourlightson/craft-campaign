@@ -324,6 +324,7 @@ class Install extends Migration
         $this->createIndex(null, PendingContactRecord::tableName(), 'pid', true);
         $this->createIndex(null, PendingContactRecord::tableName(), 'email, mailingListId');
         $this->createIndex(null, ContactCampaignRecord::tableName(), 'contactId, sendoutId', true);
+        $this->createIndex(null, ContactCampaignRecord::tableName(), 'campaignId');
         $this->createIndex(null, ContactMailingListRecord::tableName(), 'contactId, mailingListId', true);
         $this->createIndex(null, ContactMailingListRecord::tableName(), 'subscriptionStatus');
         $this->createIndex(null, LinkRecord::tableName(), 'lid', true);
