@@ -1,6 +1,6 @@
 # Release Notes for Campaign
 
-## 3.11.0 - Unreleased
+## 3.11.0 - 2026-11-30
 
 - Added support for reading and managing campaigns, contacts, mailing lists, segments and sendouts through Craft’s MCP element tools.
 - Added read-only MCP tools for campaign reports, including engagement by link.
