@@ -12,9 +12,12 @@
 
 {% block content %}
 
-    <input type="hidden" name="action" value="campaign/settings/save-geoip">
+    {% if not readOnly %}
+        <input type="hidden" name="action" value="campaign/settings/save-geoip">
+    {% endif %}
 
     {{ forms.lightswitchField({
+        disabled: readOnly,
         first: true,
         label: "GeoIP"|t('campaign'),
         instructions: "Enable GeoIP to geolocate contacts by their IP addresses."|t('campaign'),
@@ -26,6 +29,7 @@
     }) }}
 
     {{ forms.autosuggestField({
+        disabled: readOnly,
         label: "ipstack.com API Key"|t('campaign'),
         instructions: "The ipstack.com API key for your account."|t('campaign'),
         warning: (config.ipstackApiKey is defined ? macros.configWarning('ipstackApiKey')),

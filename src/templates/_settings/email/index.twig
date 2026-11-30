@@ -10,9 +10,12 @@
 
 {% block content %}
 
-    <input type="hidden" name="action" value="campaign/settings/save-email">
+    {% if not readOnly %}
+        <input type="hidden" name="action" value="campaign/settings/save-email">
+    {% endif %}
 
     {{ forms.lightswitchField({
+        disabled: readOnly,
         first: true,
         label: "Use Craft Email Settings"|t('campaign'),
         instructions: "Use [Craft’s email settings]({link}) for sending Campaign emails."|t('campaign', {link: cpUrl('settings/email')}),
@@ -51,6 +54,7 @@
         {% endif %}
 
         {{ forms.editableTableField({
+            static: readOnly,
             label: "From Names and Emails"|t('campaign'),
             instructions: "The names and email addresses that sendouts can be sent from."|t('campaign'),
             warning: (config.fromNamesEmails is defined ? macros.configWarning('fromNamesEmails')),
@@ -68,6 +72,7 @@
         }) }}
 
         {{ forms.selectField({
+            disabled: readOnly,
             label: "Transport Type"|t('campaign'),
             instructions: "The email sending service to use for sending."|t('campaign'),
             id: 'transportType',
@@ -79,30 +84,36 @@
             toggle: true
         }) }}
 
-        {% for _adapter in allTransportAdapters %}
+        {% for _adapter in (readOnly ? [adapter] : allTransportAdapters) %}
             {% set isCurrent = (className(_adapter) == className(adapter)) %}
             <div id="{{ className(_adapter)|id }}"{% if not isCurrent %} class="hidden"{% endif %}>
                 {% namespace 'transportTypes[' ~ className(_adapter) ~ ']' %}
-                    {{ (isCurrent ? adapter : _adapter).getSettingsHtml()|raw }}
+                    {% if readOnly %}
+                        {{ adapter.getReadOnlySettingsHtml()|raw }}
+                    {% else %}
+                        {{ (isCurrent ? adapter : _adapter).getSettingsHtml()|raw }}
+                    {% endif %}
                 {% endnamespace %}
             </div>
         {% endfor %}
 
     </div>
 
-    <hr>
+    {% if not readOnly %}
+        <hr>
 
-    <div class="buttons">
-        {% if settings.useCraftEmailSettings or settings.fromNamesEmails|length %}
-            <div class="btn formsubmit" data-action="campaign/settings/send-test-email">{{ "Send Test Email"|t('campaign') }}</div>
-        {% else %}
-            {% set input %}
-                <div class="btn disabled">{{ "Send Test Email"|t('campaign') }}</div>
-            {% endset %}
-            {{ forms.field({
-                warning: "You must add at least one from name and email before you can send a test email."|t('campaign')
-            }, input) }}
-        {% endif %}
-    </div>
+        <div class="buttons">
+            {% if settings.useCraftEmailSettings or settings.fromNamesEmails|length %}
+                <div class="btn formsubmit" data-action="campaign/settings/send-test-email">{{ "Send Test Email"|t('campaign') }}</div>
+            {% else %}
+                {% set input %}
+                    <div class="btn disabled">{{ "Send Test Email"|t('campaign') }}</div>
+                {% endset %}
+                {{ forms.field({
+                    warning: "You must add at least one from name and email before you can send a test email."|t('campaign')
+                }, input) }}
+            {% endif %}
+        </div>
+    {% endif %}
 
 {% endblock %}

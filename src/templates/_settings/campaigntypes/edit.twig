@@ -12,7 +12,9 @@
 
 {% block content %}
 
-    {{ actionInput('campaign/campaign-types/save') }}
+    {% if not readOnly %}
+        {{ actionInput('campaign/campaign-types/save') }}
+    {% endif %}
     {{ redirectInput('campaign/settings/campaigntypes') }}
 
     {% if campaignType.id %}
@@ -20,6 +22,7 @@
     {% endif %}
 
     {{ forms.textField({
+        disabled: readOnly,
         first: true,
         label: "Name"|t('campaign'),
         instructions: "What this campaign type will be called in the CP."|t('campaign'),
@@ -32,6 +35,7 @@
     }) }}
 
     {{ forms.textField({
+        disabled: readOnly,
         label: "Handle"|t('campaign'),
         instructions: "How you’ll refer to this campaign type in the templates."|t('campaign'),
         id: 'handle',
@@ -44,6 +48,7 @@
 
     {% if siteOptions|length > 1 %}
         {{ forms.selectField({
+            disabled: readOnly,
             label: "Site"|t('campaign'),
             instructions: "The site to associate this campaign type with."|t('campaign'),
             warning: campaignType.id ? "Changing this can lead to sent campaigns not being reachable and other undesirable results."|t('campaign'),
@@ -63,6 +68,7 @@
     {% set infoText = 'Tags that output campaign properties, such as `{slug}`, may be used.' %}
 
     {{ forms.textField({
+        disabled: readOnly,
         label: "Campaign URI Format"|t('campaign'),
         instructions: "What campaign URIs should look like (required for live preview). Leave blank if campaigns shouldn’t have URLs."|t('campaign') ~ macros.info(infoText),
         id: 'uriFormat',
@@ -77,6 +83,7 @@
     {% set tags = '`campaign`, `contact`, `mailingList`, `browserVersionUrl`, `unsubscribeUrl`, `unsubscribeAllUrl`' %}
 
     {{ forms.autosuggestField({
+        disabled: readOnly,
         label: "HTML Template"|t('campaign'),
         instructions: "The HTML template to use when a campaign’s URL is requested."|t('campaign') ~ ' ' ~ macros.info(infoText, {tags: tags}),
         id: 'htmlTemplate',
@@ -90,6 +97,7 @@
     }) }}
 
     {{ forms.autosuggestField({
+        disabled: readOnly,
         label: "Plaintext Template"|t('campaign'),
         instructions: "The plaintext template to use when sending a plaintext version."|t('campaign') ~ ' ' ~ macros.info(infoText, {tags: tags}),
         id: 'plaintextTemplate',
@@ -109,6 +117,7 @@
     {% set placeholder = 'source=campaign-plugin&medium=email&campaign={{ campaign.title }}' %}
 
     {{ forms.textField({
+        disabled: readOnly,
         label: "Query String Parameters"|t('campaign'),
         instructions: "The query string parameters to append to links that are clicked in the campaign, useful for analytics."|t('campaign') ~ ' ' ~ macros.info(infoText, {tags: tags, example: example}),
         id: 'queryStringParameters',
@@ -121,6 +130,7 @@
     }) }}
 
     {{ forms.elementSelectField({
+        disabled: readOnly,
         label: "Default Test Contacts"|t('campaign'),
         instructions: "The default contacts to use for test emails (leave blank to use a contact with the same email address as the currently logged-in user)."|t('campaign'),
         id: 'testContactIds',
@@ -134,6 +144,7 @@
     <hr>
 
     {{ forms.checkboxField({
+        disabled: readOnly,
         label: "Show the Title field"|t('app'),
         name: 'hasTitleField',
         reverseToggle: '#titleFormat-container, .fld-title-field-icon',
@@ -142,6 +153,7 @@
 
     <div id="titleFormat-container"{% if campaignType.hasTitleField %} class="hidden"{% endif %}>
         {{ forms.textField({
+            disabled: readOnly,
             label: "Title Format"|t('app'),
             instructions: "What the auto-generated entry titles should look like. You can include tags that output entry properties, such as {ex}."|t('app', { ex: '<code>{myCustomField}</code>' }),
             id: 'titleFormat',
@@ -156,12 +168,13 @@
     <hr>
 
     {{ forms.fieldLayoutDesignerField({
+        disabled: readOnly,
         fieldLayout: campaignType.getFieldLayout(),
     }) }}
 
 {% endblock %}
 
 
-{% if not campaignType.handle %}
+{% if not readOnly and not campaignType.handle %}
     {% js "new Craft.HandleGenerator('#name', '#handle');" %}
 {% endif %}

@@ -14,7 +14,9 @@
 
 {% block content %}
 
-    <input type="hidden" name="action" value="campaign/mailing-list-types/save" />
+    {% if not readOnly %}
+        <input type="hidden" name="action" value="campaign/mailing-list-types/save" />
+    {% endif %}
 
     {{ redirectInput('campaign/settings/mailinglisttypes') }}
 
@@ -23,6 +25,7 @@
     {% endif %}
 
     {{ forms.textField({
+        disabled: readOnly,
         first: true,
         label: "Name"|t('campaign'),
         instructions: "What this mailing list type will be called in the CP."|t('campaign'),
@@ -35,6 +38,7 @@
     }) }}
 
     {{ forms.textField({
+        disabled: readOnly,
         label: "Handle"|t('campaign'),
         instructions: "How you’ll refer to this mailing list type in the templates."|t('campaign'),
         id: 'handle',
@@ -47,6 +51,7 @@
 
     {% if siteOptions|length > 1 %}
         {{ forms.selectField({
+            disabled: readOnly,
             label: "Site"|t('campaign'),
             instructions: "The site to associate this mailing list type with."|t('campaign'),
             id: 'siteId',
@@ -63,6 +68,7 @@
     <hr>
 
     {{ forms.lightswitchField({
+        disabled: readOnly,
         label: "Subscribe Verification Required"|t('campaign'),
         instructions: "Whether the contact needs to verify their email address by clicking on a link in a verification email that will be sent to them after submitting a subscribe form (highly recommended)."|t('campaign'),
         id: 'subscribeVerificationRequired',
@@ -75,6 +81,7 @@
     <div id="verifySubscribeEmailFields" {{ not mailingListType.subscribeVerificationRequired ? 'class="hidden"' }}>
 
         {{ forms.textField({
+            disabled: readOnly,
             label: "Subscribe Verification Email Subject"|t('campaign'),
             instructions: "The subject to use for the verification email that is sent to contacts who submit a subscribe form (leave blank for default subject)."|t('campaign'),
             name: 'subscribeVerificationEmailSubject',
@@ -84,6 +91,7 @@
         }) }}
 
         {{ forms.autosuggestField({
+            disabled: readOnly,
             label: "Subscribe Verification Email Template"|t('campaign'),
             instructions: "The template to use for the verification email that is sent to contacts who submit a subscribe form (leave blank for default message template)."|t('campaign') ~ ' ' ~ macros.info(infoText, {tags: '`message`, `url`, `mailingList`, `pendingContact`'}),
             name: 'subscribeVerificationEmailTemplate',
@@ -97,6 +105,7 @@
     </div>
 
     {{ forms.autosuggestField({
+        disabled: readOnly,
         label: "Subscribe Success Template"|t('campaign'),
         instructions: "The template to use when a contact successfully subscribes to a mailing list (leave blank for default message template)."|t('campaign') ~ ' ' ~ macros.info(infoText, {tags: '`message`, `mailingList`'}),
         id: 'subscribeSuccessTemplate',
@@ -111,6 +120,7 @@
     <hr>
 
     {{ forms.lightswitchField({
+        disabled: readOnly,
         label: "Unsubscribe Form Allowed"|t('campaign'),
         instructions: "Whether contacts are allowed to unsubscribe themselves through an unsubscribe form."|t('campaign'),
         id: 'unsubscribeFormAllowed',
@@ -123,6 +133,7 @@
     <div id="unsubscribeVerificationEmailFields" {{ not mailingListType.unsubscribeFormAllowed ? 'class="hidden"' }}>
 
         {{ forms.textField({
+            disabled: readOnly,
             label: "Unsubscribe Verification Email Subject"|t('campaign'),
             instructions: "The subject to use for the verification email that is sent to contacts who submit an unsubscribe form (leave blank for default subject)."|t('campaign'),
             name: 'unsubscribeVerificationEmailSubject',
@@ -132,6 +143,7 @@
         }) }}
 
         {{ forms.autosuggestField({
+            disabled: readOnly,
             label: "Unsubscribe Verification Email Template"|t('campaign'),
             instructions: "The template to use for the verification email that is sent to contacts who submit an unsubscribe form (leave blank for default message template)."|t('campaign') ~ ' ' ~ macros.info(infoText, {tags: '`message`, `url`, `mailingList`, `contact`'}),
             name: 'unsubscribeVerificationEmailTemplate',
@@ -145,6 +157,7 @@
     </div>
 
     {{ forms.autosuggestField({
+        disabled: readOnly,
         label: "Unsubscribe Success Template"|t('campaign'),
         instructions: "The template to use when a contact successfully unsubscribes from a mailing list (leave blank for default message template)."|t('campaign') ~ ' ' ~ macros.info(infoText, {tags: '`message`, `mailingList`'}),
         id: 'unsubscribeSuccessTemplate',
@@ -159,12 +172,13 @@
     <hr>
 
     {{ forms.fieldLayoutDesignerField({
+        disabled: readOnly,
         fieldLayout: mailingListType.getFieldLayout(),
     }) }}
 
 {% endblock %}
 
 
-{% if not mailingListType.handle %}
+{% if not readOnly and not mailingListType.handle %}
     {% js "new Craft.HandleGenerator('#name', '#handle');" %}
 {% endif %}

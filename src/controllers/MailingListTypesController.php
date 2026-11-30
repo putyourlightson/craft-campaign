@@ -11,11 +11,14 @@ use putyourlightson\campaign\Campaign;
 use putyourlightson\campaign\elements\MailingListElement;
 use putyourlightson\campaign\helpers\SettingsHelper;
 use putyourlightson\campaign\models\MailingListTypeModel;
+use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
 class MailingListTypesController extends BaseSettingsController
 {
+    protected const READ_ONLY_ACTIONS = ['index', 'edit'];
+
     public function actionIndex(): Response
     {
         return $this->renderTemplate('campaign/_settings/mailinglisttypes/index');
@@ -29,6 +32,10 @@ class MailingListTypesController extends BaseSettingsController
      */
     public function actionEdit(int $mailingListTypeId = null, MailingListTypeModel $mailingListType = null): Response
     {
+        if ($mailingListTypeId === null && $this->isReadOnly()) {
+            throw new ForbiddenHttpException('Administrative changes are disallowed in this environment.');
+        }
+
         // Get the mailing list type
         if ($mailingListType === null) {
             if ($mailingListTypeId !== null) {

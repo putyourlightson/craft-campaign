@@ -192,6 +192,11 @@ class Campaign extends Plugin
     /**
      * @inheritdoc
      */
+    public bool $hasReadOnlyCpSettings = true;
+
+    /**
+     * @inheritdoc
+     */
     public bool $hasCpSection = true;
 
     /**
@@ -274,8 +279,6 @@ class Campaign extends Plugin
             return $cpNavItem;
         }
 
-        $allowAdminChanges = Craft::$app->getConfig()->getGeneral()->allowAdminChanges;
-
         // Show nav items based on permissions
         if ($currentUser->can('campaign:campaigns')) {
             $cpNavItem['subnav']['campaigns'] = ['label' => Craft::t('campaign', 'Campaigns'), 'url' => 'campaign/campaigns'];
@@ -295,7 +298,7 @@ class Campaign extends Plugin
         if ($currentUser->can('campaign:reports')) {
             $cpNavItem['subnav']['reports'] = ['label' => Craft::t('campaign', 'Reports'), 'url' => 'campaign/reports'];
         }
-        if ($allowAdminChanges && $currentUser->can('campaign:settings')) {
+        if ($currentUser->can('campaign:settings')) {
             $cpNavItem['subnav']['settings'] = ['label' => Craft::t('campaign', 'Settings'), 'url' => 'campaign/settings'];
         }
 
@@ -310,6 +313,14 @@ class Campaign extends Plugin
         $url = UrlHelper::cpUrl('campaign/settings');
 
         return Craft::$app->getResponse()->redirect($url);
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function getReadOnlySettingsResponse(): Response
+    {
+        return $this->getSettingsResponse();
     }
 
     /**

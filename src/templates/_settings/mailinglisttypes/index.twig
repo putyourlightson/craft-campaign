@@ -17,9 +17,11 @@
 
 
 {% block actionButton %}
-    <a href="{{ url('campaign/settings/mailinglisttypes/new') }}" class="btn submit add icon">
-        {{ 'New mailing list type'|t('campaign') }}
-    </a>
+    {% if not readOnly %}
+        <a href="{{ url('campaign/settings/mailinglisttypes/new') }}" class="btn submit add icon">
+            {{ 'New mailing list type'|t('campaign') }}
+        </a>
+    {% endif %}
 {% endblock %}
 
 
@@ -48,8 +50,10 @@ new Craft.VueAdminTable({
 {% endif %}
 ],
 container: '#mailingListTypes-vue-admin-table',
+{% if not readOnly %}
 deleteAction: 'campaign/mailing-list-types/delete',
 deleteConfirmationMessage: Craft.t('campaign', 'Are you sure you want to delete “{name}”? This will also delete all of the mailing lists that use it. This action cannot be undone.'),
+{% endif %}
 emptyMessage: Craft.t('campaign', 'No mailing list types exist.'),
 tableData: {{ tableData|json_encode|raw }}
 });

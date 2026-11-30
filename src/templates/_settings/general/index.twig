@@ -14,9 +14,12 @@
 
 {% block content %}
 
-    <input type="hidden" name="action" value="campaign/settings/save-general">
+    {% if not readOnly %}
+        <input type="hidden" name="action" value="campaign/settings/save-general">
+    {% endif %}
 
     {{ forms.lightswitchField({
+        disabled: readOnly,
         first: true,
         label: "Test Mode"|t('campaign'),
         instructions: "Sendout emails will be saved into local files (in {path}) rather that actually being sent."|t('campaign', { path: '<code>storage/runtime/debug/mail</code>' }),
@@ -38,6 +41,7 @@
     }, code) }}
 
     {{ forms.autosuggestField({
+        disabled: readOnly,
         label: "API Key"|t('campaign'),
         instructions: "An API key to use for triggering tasks and notifications through a URL (min. 16 characters)."|t('campaign'),
         warning: (config.apiKey is defined ? macros.configWarning('apiKey')),
@@ -129,6 +133,7 @@
         {{ macros.info('Currently supported for MailerSend, Mailgun and SendGrid.') }}
     {% endset %}
     {{ forms.lightswitchField({
+        disabled: readOnly,
         label: "Validate Webhook Requests"|t('campaign'),
         instructions: "Whether to validate incoming webhook requests using a verification key."|t('campaign') ~ info,
         warning: (config.validateWebhookRequests is defined ? macros.configWarning('validateWebhookRequests')),
@@ -139,6 +144,7 @@
 
     <div id="webhookSigningFields" class="{{ not settings.validateWebhookRequests ? 'hidden' }}">
         {{ forms.autosuggestField({
+            disabled: readOnly,
             label: "MailerSend Webhook Signing Secret"|t('campaign'),
             instructions: "A webhook signing secret provided by MailerSend to validate incoming webhook requests."|t('campaign'),
             warning: (config.mailersendWebhookSigningSecret is defined ? macros.configWarning('mailersendWebhookSigningSecret')),
@@ -149,6 +155,7 @@
             errors: settings.getErrors('mailersendWebhookSigningSecret'),
         }) }}
         {{ forms.autosuggestField({
+            disabled: readOnly,
             label: "Mailgun Webhook Signing Key"|t('campaign'),
             instructions: "A webhook signing key provided by Mailgun to validate incoming webhook requests."|t('campaign'),
             warning: (config.mailgunWebhookSigningKey is defined ? macros.configWarning('mailgunWebhookSigningKey')),
@@ -159,6 +166,7 @@
             errors: settings.getErrors('mailgunWebhookSigningKey'),
         }) }}
         {{ forms.autosuggestField({
+            disabled: readOnly,
             label: "SendGrid Webhook Verification Key"|t('campaign'),
             instructions: "A webhook verification key provided by SendGrid to validate incoming webhook requests."|t('campaign'),
             warning: (config.sendgridWebhookVerificationKey is defined ? macros.configWarning('sendgridWebhookVerificationKey')),

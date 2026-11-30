@@ -12,9 +12,12 @@
 
 {% block content %}
 
-    <input type="hidden" name="action" value="campaign/settings/save-contact">
+    {% if not readOnly %}
+        <input type="hidden" name="action" value="campaign/settings/save-contact">
+    {% endif %}
 
     {{ forms.lightswitchField({
+        disabled: readOnly,
         first: true,
         label: "Enable Anonymous Tracking"|t('campaign'),
         instructions: "Whether to enable anonymous tracking of opens and clicks."|t('campaign') ~ ' ' ~ macros.info('If enabling this after campaigns have already been sent, the `campaign/reports/anonymize` console command should be run to anonymizes all previously collected personal data.'|t('campaign')),
@@ -27,6 +30,7 @@
     <hr>
 
     {{ forms.fieldLayoutDesignerField({
+        disabled: readOnly,
         fieldLayout: fieldLayout,
         first: true,
     }) }}

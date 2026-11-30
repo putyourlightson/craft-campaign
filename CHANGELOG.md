@@ -4,6 +4,8 @@
 
 - Added support for reading and managing campaigns, contacts, mailing lists, segments and sendouts through Craft’s MCP element tools.
 - Added read-only MCP tools for campaign reports, including engagement by link.
+- Campaign now requires Craft CMS 5.6.0 or later.
+- Campaign settings can now be viewed when admin changes are disabled.
 
 ## 3.10.4 - 2026-11-05
 

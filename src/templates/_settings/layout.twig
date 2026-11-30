@@ -1,5 +1,10 @@
 {% extends '_layouts/cp' %}
 
+{% if readOnly %}
+    {% set contentNotice = readOnlyNotice() %}
+    {% set fullPageForm = false %}
+{% endif %}
+
 {% set selectedSubnavItem = 'settings' %}
 {% set baseCrumbs = [
     { label: 'Settings'|t('campaign'), url: url('campaign/settings') }

@@ -12,9 +12,12 @@
 
 {% block content %}
 
-    <input type="hidden" name="action" value="campaign/settings/save-turnstile">
+    {% if not readOnly %}
+        <input type="hidden" name="action" value="campaign/settings/save-turnstile">
+    {% endif %}
 
     {{ forms.lightswitchField({
+        disabled: readOnly,
         first: true,
         label: "Turnstile"|t('campaign'),
         instructions: 'Enable Turnstile to protect mailing list subscription forms from bots using the “invisible” Turnstile widget.'|t('campaign') ~ ' <a href="https://developers.cloudflare.com/turnstile/" class="go" target="_blank" rel="noopener">' ~ 'Learn more'|t('campaign') ~ '</a>',
@@ -33,6 +36,7 @@
     }, code) }}
 
     {{ forms.autosuggestField({
+        disabled: readOnly,
         label: "Turnstile Site Key"|t('campaign'),
         instructions: "The Turnstile site key for this domain."|t('campaign'),
         warning: (config.turnstileSiteKey is defined ? macros.configWarning('turnstileSiteKey')),
@@ -44,6 +48,7 @@
     }) }}
 
     {{ forms.autosuggestField({
+        disabled: readOnly,
         label: "Turnstile Secret Key"|t('campaign'),
         instructions: "The Turnstile secret key for this domain."|t('campaign'),
         warning: (config.turnstileSecretKey is defined ? macros.configWarning('turnstileSecretKey')),
@@ -55,6 +60,7 @@
     }) }}
 
     {{ forms.autosuggestField({
+        disabled: readOnly,
         label: "Turnstile Error Message"|t('campaign'),
         instructions: "The error message to display if a form submission is blocked."|t('campaign'),
         warning: (config.turnstileErrorMessage is defined ? macros.configWarning('turnstileErrorMessage')),

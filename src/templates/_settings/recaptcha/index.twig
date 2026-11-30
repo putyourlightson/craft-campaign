@@ -12,9 +12,12 @@
 
 {% block content %}
 
-    <input type="hidden" name="action" value="campaign/settings/save-recaptcha">
+    {% if not readOnly %}
+        <input type="hidden" name="action" value="campaign/settings/save-recaptcha">
+    {% endif %}
 
     {{ forms.lightswitchField({
+        disabled: readOnly,
         first: true,
         label: "reCAPTCHA"|t('campaign'),
         instructions: 'Enable reCAPTCHA v3 to protect mailing list subscription forms from bots.'|t('campaign') ~ ' <a href="https://developers.google.com/recaptcha/docs/v3" class="go" target="_blank" rel="noopener">' ~ 'Learn more'|t('campaign') ~ '</a>',
@@ -33,6 +36,7 @@
     }, code) }}
 
     {{ forms.autosuggestField({
+        disabled: readOnly,
         label: "reCAPTCHA Site Key"|t('campaign'),
         instructions: "The reCAPTCHA site key for this domain."|t('campaign'),
         warning: (config.reCaptchaSiteKey is defined ? macros.configWarning('reCaptchaSiteKey')),
@@ -44,6 +48,7 @@
     }) }}
 
     {{ forms.autosuggestField({
+        disabled: readOnly,
         label: "reCAPTCHA Secret Key"|t('campaign'),
         instructions: "The reCAPTCHA secret key for this domain."|t('campaign'),
         warning: (config.reCaptchaSecretKey is defined ? macros.configWarning('reCaptchaSecretKey')),
@@ -55,6 +60,7 @@
     }) }}
 
     {{ forms.autosuggestField({
+        disabled: readOnly,
         label: "reCAPTCHA Error Message"|t('campaign'),
         instructions: "Your form submission was blocked. Please go back and verify that you are human."|t('campaign'),
         warning: (config.reCaptchaErrorMessage is defined ? macros.configWarning('reCaptchaErrorMessage')),

@@ -17,9 +17,11 @@
 
 
 {% block actionButton %}
-    <a href="{{ url('campaign/settings/campaigntypes/new') }}" class="btn submit add icon">
-        {{ 'New campaign type'|t('campaign') }}
-    </a>
+    {% if not readOnly %}
+        <a href="{{ url('campaign/settings/campaigntypes/new') }}" class="btn submit add icon">
+            {{ 'New campaign type'|t('campaign') }}
+        </a>
+    {% endif %}
 {% endblock %}
 
 
@@ -49,8 +51,10 @@ new Craft.VueAdminTable({
 {% endif %}
 ],
 container: '#campaignTypes-vue-admin-table',
+{% if not readOnly %}
 deleteAction: 'campaign/campaign-types/delete',
 deleteConfirmationMessage: Craft.t('campaign', 'Are you sure you want to delete “{name}”? This will also delete all of the campaigns that use it. This action cannot be undone.'),
+{% endif %}
 emptyMessage: Craft.t('campaign', 'No campaign types exist.'),
 tableData: {{ tableData|json_encode|raw }}
 });

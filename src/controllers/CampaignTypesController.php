@@ -12,11 +12,14 @@ use putyourlightson\campaign\elements\CampaignElement;
 use putyourlightson\campaign\elements\ContactElement;
 use putyourlightson\campaign\helpers\SettingsHelper;
 use putyourlightson\campaign\models\CampaignTypeModel;
+use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
 class CampaignTypesController extends BaseSettingsController
 {
+    protected const READ_ONLY_ACTIONS = ['index', 'edit'];
+
     public function actionIndex(): Response
     {
         return $this->renderTemplate('campaign/_settings/campaigntypes/index');
@@ -27,6 +30,10 @@ class CampaignTypesController extends BaseSettingsController
      */
     public function actionEdit(int $campaignTypeId = null, CampaignTypeModel $campaignType = null): Response
     {
+        if ($campaignTypeId === null && $this->isReadOnly()) {
+            throw new ForbiddenHttpException('Administrative changes are disallowed in this environment.');
+        }
+
         if ($campaignType === null) {
             if ($campaignTypeId !== null) {
                 $campaignType = Campaign::$plugin->campaignTypes->getCampaignTypeById($campaignTypeId);

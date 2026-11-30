@@ -12,9 +12,12 @@
 
 {% block content %}
 
-    <input type="hidden" name="action" value="campaign/settings/save-sendout">
+    {% if not readOnly %}
+        <input type="hidden" name="action" value="campaign/settings/save-sendout">
+    {% endif %}
 
     {{ forms.elementSelectField({
+        disabled: readOnly,
         first: true,
         label: "Default Notification Contacts"|t('campaign'),
         instructions: "The default contacts to notify when sending of sendouts is complete or fails."|t('campaign'),
@@ -30,6 +33,7 @@
     <hr>
 
     {{ forms.lightswitchField({
+        disabled: readOnly,
         first: true,
         label: "Disable Link Tracking"|t('campaign'),
         instructions: "Whether to disable link tracking in sendouts (opens will still be tracked, but clicks will not be tracked and links will not be rewritten)."|t('campaign'),
@@ -40,6 +44,7 @@
     }) }}
 
     {{ forms.lightswitchField({
+        disabled: readOnly,
         label: "Show Title Field"|t('campaign'),
         instructions: "Whether the title field should be visible in addition to the subject. If off, the subject will be used as the title."|t('campaign'),
         warning: (config.showSendoutTitleField is defined ? macros.configWarning('showSendoutTitleField')),
@@ -51,6 +56,7 @@
     <hr>
 
     {{ forms.textField({
+        disabled: readOnly,
         type: 'number',
         label: "Sendout Job Batch Size"|t('campaign'),
         instructions: "The batch size to use for sendout jobs."|t('campaign'),
@@ -64,6 +70,7 @@
     }) }}
 
     {{ forms.textField({
+        disabled: readOnly,
         type: 'number',
         label: "Sendout Job Batch Delay"|t('campaign'),
         instructions: "The amount of time in seconds to delay between sendout job batches."|t('campaign'),

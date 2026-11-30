@@ -23,6 +23,17 @@ use yii\web\Response;
 
 class SettingsController extends BaseSettingsController
 {
+    protected const READ_ONLY_ACTIONS = [
+        'index',
+        'edit-general',
+        'edit-email',
+        'edit-contact',
+        'edit-sendout',
+        'edit-geoip',
+        'edit-recaptcha',
+        'edit-turnstile',
+    ];
+
     public function actionIndex(): Response
     {
         return $this->redirect('campaign/settings/general');
