@@ -1,6 +1,6 @@
 # Release Notes for Campaign
 
-## 3.11.1 - 2026-12-02
+## 3.12.0 - 2026-12-02
 
 - Added default status and versioning settings to campaign types.
 - Added the `contact` tag to success templates when a contact verifies their unsubscribe request.
