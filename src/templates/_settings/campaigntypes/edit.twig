@@ -63,6 +63,28 @@
         {{ hiddenInput('siteId', currentSite.id) }}
     {% endif %}
 
+    <div class="flex-fields">
+        {{ forms.lightswitchField({
+            disabled: readOnly,
+            label: "Default Status"|t('app'),
+            instructions: "Whether new campaigns of this type are enabled by default."|t('campaign'),
+            id: 'enabledByDefault',
+            name: 'enabledByDefault',
+            on: campaignType.enabledByDefault,
+            fieldClass: 'width-50',
+        }) }}
+
+        {{ forms.lightswitchField({
+            disabled: readOnly,
+            label: "Enable Versioning"|t('campaign'),
+            instructions: "Whether to keep a revision history for campaigns of this type."|t('campaign'),
+            id: 'enableVersioning',
+            name: 'enableVersioning',
+            on: campaignType.enableVersioning,
+            fieldClass: 'width-50',
+        }) }}
+    </div>
+
     <hr>
 
     {% set infoText = 'Tags that output campaign properties, such as `{slug}`, may be used.' %}

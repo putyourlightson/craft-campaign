@@ -48,6 +48,9 @@ class CampaignAdapter extends BaseCampaignElementAdapter
             $type = Campaign::$plugin->campaignTypes->getCampaignTypeById($attributes['campaignTypeId'])
                 ?? throw new ToolCallException('Campaign type not found.');
             $element->siteId = $type->siteId;
+            if ($element->id === null) {
+                $attributes['enabled'] ??= $type->enabledByDefault;
+            }
         }
 
         parent::configureElement($element, $attributes);

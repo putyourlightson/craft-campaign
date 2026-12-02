@@ -57,6 +57,16 @@ class CampaignTypeModel extends Model
     public ?string $handle = null;
 
     /**
+     * @var bool Whether new campaigns are enabled by default
+     */
+    public bool $enabledByDefault = true;
+
+    /**
+     * @var bool Whether to enable versioning
+     */
+    public bool $enableVersioning = true;
+
+    /**
      * @var string|null URI format
      */
     public ?string $uriFormat = null;

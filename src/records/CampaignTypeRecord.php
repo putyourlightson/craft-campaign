@@ -15,6 +15,8 @@ use yii\db\ActiveQuery;
  * @property int|null $fieldLayoutId
  * @property string $name
  * @property string $handle
+ * @property bool $enabledByDefault
+ * @property bool $enableVersioning
  * @property string $uriFormat
  * @property string $htmlTemplate
  * @property string $plaintextTemplate

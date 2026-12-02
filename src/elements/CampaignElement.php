@@ -725,7 +725,7 @@ class CampaignElement extends Element
      */
     public function hasRevisions(): bool
     {
-        return true;
+        return $this->getCampaignType()->enableVersioning;
     }
 
     /**
@@ -973,6 +973,7 @@ class CampaignElement extends Element
             $this->id &&
             !$this->propagating &&
             !$this->resaving &&
+            $this->hasRevisions() &&
             !$this->getIsDraft() &&
             !$this->getIsRevision()
         );

@@ -56,6 +56,7 @@ class CampaignsController extends Controller
         $campaign = Craft::createObject(CampaignElement::class);
         $campaign->siteId = $site->id;
         $campaign->campaignTypeId = $campaignType->id;
+        $campaign->enabled = $campaignType->enabledByDefault;
 
         // Make sure the user is allowed to create this campaign
         $user = Craft::$app->getUser()->getIdentity();

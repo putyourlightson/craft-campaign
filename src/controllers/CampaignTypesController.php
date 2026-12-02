@@ -86,6 +86,8 @@ class CampaignTypesController extends BaseSettingsController
         $campaignType->siteId = $this->request->getBodyParam('siteId', $campaignType->siteId);
         $campaignType->name = $this->request->getBodyParam('name', $campaignType->name);
         $campaignType->handle = $this->request->getBodyParam('handle', $campaignType->handle);
+        $campaignType->enabledByDefault = (bool)$this->request->getBodyParam('enabledByDefault', $campaignType->enabledByDefault);
+        $campaignType->enableVersioning = (bool)$this->request->getBodyParam('enableVersioning', $campaignType->enableVersioning);
         $campaignType->uriFormat = $this->request->getBodyParam('uriFormat', $campaignType->uriFormat);
         $campaignType->htmlTemplate = $this->request->getBodyParam('htmlTemplate', $campaignType->htmlTemplate);
         $campaignType->plaintextTemplate = $this->request->getBodyParam('plaintextTemplate', $campaignType->plaintextTemplate);
