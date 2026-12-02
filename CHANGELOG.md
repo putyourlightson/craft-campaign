@@ -1,5 +1,9 @@
 # Release Notes for Campaign
 
+## 3.12.1 - 2026-12-02
+
+- Fixed a bug in which new campaigns were enabled even when their campaign type’s default status was disabled.
+
 ## 3.12.0 - 2026-12-02
 
 - Added default status and versioning settings to campaign types.

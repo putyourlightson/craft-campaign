@@ -170,11 +170,9 @@ Campaign.CampaignIndex = Craft.BaseElementIndex.extend({
 
         this.$newCampaignBtn.addClass('loading');
 
-        Craft.sendActionRequest('POST', 'elements/create', {
-            data: {
-                elementType: this.elementType,
-                siteId: this.siteId,
-                campaignTypeId: campaignTypeId,
+        Craft.sendActionRequest('POST', 'campaign/campaigns/create', {
+            params: {
+                campaignTypeHandle: campaignType.handle,
             },
         }).then(ev => {
             if (this.settings.context === 'index') {
@@ -183,8 +181,8 @@ Campaign.CampaignIndex = Craft.BaseElementIndex.extend({
             else {
                 const slideout = Craft.createElementEditor(this.elementType, {
                     siteId: this.siteId,
-                    elementId: ev.data.element.id,
-                    draftId: ev.data.element.draftId,
+                    elementId: ev.data.campaign.id,
+                    draftId: ev.data.campaign.draftId,
                     params: {
                         fresh: 1,
                     },
@@ -197,7 +195,7 @@ Campaign.CampaignIndex = Craft.BaseElementIndex.extend({
                         this.selectSourceByKey(campaignTypeSourceKey);
                     }
 
-                    this.selectElementAfterUpdate(ev.data.element.id);
+                    this.selectElementAfterUpdate(ev.data.campaign.id);
                     this.updateElements();
                 });
             }

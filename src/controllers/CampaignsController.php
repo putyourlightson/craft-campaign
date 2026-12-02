@@ -47,9 +47,13 @@ class CampaignsController extends Controller
             throw new BadRequestHttpException('Invalid campaign type handle: ' . $campaignTypeHandle);
         }
 
-        $site = Cp::requestedSite();
+        $site = $this->request->getIsPost() ? $campaignType->getSite() : Cp::requestedSite();
         if (!$site) {
             throw new SiteNotFoundException();
+        }
+
+        if (!in_array($site->id, Craft::$app->getSites()->getEditableSiteIds())) {
+            throw new ForbiddenHttpException('User not authorized to edit this site.');
         }
 
         // Create & populate the draft
