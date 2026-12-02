@@ -52,7 +52,7 @@
     {% if siteOptions|length > 1 %}
         {{ forms.selectField({
             disabled: readOnly,
-            label: "Site"|t('campaign'),
+            label: "Site"|t('app'),
             instructions: "The site to associate this mailing list type with."|t('campaign'),
             id: 'siteId',
             name: 'siteId',
@@ -107,7 +107,7 @@
     {{ forms.autosuggestField({
         disabled: readOnly,
         label: "Subscribe Success Template"|t('campaign'),
-        instructions: "The template to use when a contact successfully subscribes to a mailing list (leave blank for default message template)."|t('campaign') ~ ' ' ~ macros.info(infoText, {tags: '`message`, `mailingList`'}),
+        instructions: "The template to use when a contact successfully subscribes to a mailing list (leave blank for default message template)."|t('campaign') ~ ' ' ~ macros.info('Available template tags: <br>{tags}<br><br>`contact` is populated when a contact first verifies their email address.', {tags: '`title`, `message`, `mailingList`, `contact`'}),
         id: 'subscribeSuccessTemplate',
         name: 'subscribeSuccessTemplate',
         class: 'code',
@@ -159,7 +159,7 @@
     {{ forms.autosuggestField({
         disabled: readOnly,
         label: "Unsubscribe Success Template"|t('campaign'),
-        instructions: "The template to use when a contact successfully unsubscribes from a mailing list (leave blank for default message template)."|t('campaign') ~ ' ' ~ macros.info(infoText, {tags: '`message`, `mailingList`'}),
+        instructions: "The template to use when a contact successfully unsubscribes from a mailing list (leave blank for default message template)."|t('campaign') ~ ' ' ~ macros.info(infoText, {tags: '`title`, `message`, `mailingList`, `contact`'}),
         id: 'unsubscribeSuccessTemplate',
         name: 'unsubscribeSuccessTemplate',
         class: 'code',

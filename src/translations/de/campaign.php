@@ -82,6 +82,8 @@ return [
     'At least one contact must be selected.' => 'Es muss mindestes ein Kontakt gesendet werden.',
     'At least one mailing list must be selected.' => 'Es muss mindestens eine Mailing-Liste ausgewählt werden.',
     'Automated' => 'Automatisiert',
+    'Available template tags: <br>{tags}' => 'Verfügbare Template-Tags: <br>{tags}',
+    'Available template tags: <br>{tags}<br><br>`contact` is populated when a contact first verifies their email address.' => 'Verfügbare Template-Tags: <br>{tags}<br><br>`contact` ist verfügbar, wenn ein Kontakt seine E-Mail-Adresse zum ersten Mal bestätigt.',
     'Blocked' => 'Blockiert',
     'Bounced' => 'Bounced',
     'Browser' => 'Browser',

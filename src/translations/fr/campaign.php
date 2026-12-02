@@ -82,6 +82,8 @@ return [
     'At least one contact must be selected.' => 'Sélectionner au moins un contact.',
     'At least one mailing list must be selected.' => 'Au moins une liste de diffusion doit être diffusée.',
     'Automated' => 'Automatique',
+    'Available template tags: <br>{tags}' => 'Balises disponibles dans le template : <br>{tags}',
+    'Available template tags: <br>{tags}<br><br>`contact` is populated when a contact first verifies their email address.' => 'Balises disponibles dans le template : <br>{tags}<br><br>`contact` est disponible lorsque le contact vérifie son adresse e-mail pour la première fois.',
     'Blocked' => 'Bloqué',
     'Bounced' => 'Rejet',
     'Browser' => 'Navigateur',

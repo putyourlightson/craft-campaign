@@ -1,5 +1,10 @@
 # Release Notes for Campaign
 
+## 3.11.1 - Unreleased
+
+- Added the `contact` tag to success templates when a contact verifies their unsubscribe request.
+- Improved the mailing list type settings to show which tags are available in subscribe and unsubscribe success templates.
+
 ## 3.11.0 - 2026-11-30
 
 - Added support for reading and managing campaigns, contacts, mailing lists, segments and sendouts through Craft’s MCP element tools.

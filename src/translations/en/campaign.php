@@ -81,6 +81,8 @@ return [
     'At least one contact must be selected.' => '',
     'At least one mailing list must be selected.' => '',
     'Automated' => '',
+    'Available template tags: <br>{tags}' => '',
+    'Available template tags: <br>{tags}<br><br>`contact` is populated when a contact first verifies their email address.' => '',
     'Blocked' => '',
     'Bounced' => '',
     'Browser' => '',

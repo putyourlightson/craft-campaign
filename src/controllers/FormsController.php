@@ -253,6 +253,7 @@ class FormsController extends BaseMessageController
             'title' => Craft::t('campaign', 'Unsubscribed'),
             'message' => Craft::t('campaign', 'You have successfully unsubscribed from the mailing list.'),
             'mailingList' => $mailingList,
+            'contact' => $contact,
         ], $mailingList->getMailingListType()->unsubscribeSuccessTemplate);
     }
 
@@ -278,6 +279,7 @@ class FormsController extends BaseMessageController
         return $this->renderMessageTemplate([
             'title' => Craft::t('campaign', 'Unsubscribed'),
             'message' => Craft::t('campaign', 'You have successfully unsubscribed from all mailing lists.'),
+            'contact' => $contact,
         ], Campaign::$plugin->settings->unsubscribeAllSuccessTemplate);
     }
 
