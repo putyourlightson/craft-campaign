@@ -141,7 +141,13 @@ return [
         // Enable GeoIP to geolocate contacts by their IP addresses
         //'geoIp' => false,
 
-        // The ipstack.com API key
+        // The GeoIP provider ('ipinfoLite' for Lite, 'ipinfoCore' for Core, or 'ipstack')
+        //'geoIpProvider' => 'ipinfoLite',
+
+        // The IPinfo API token
+        //'ipinfoApiToken' => '$IPINFO_API_TOKEN',
+
+        // The IPstack API key
         //'ipstackApiKey' => 'aBcDeFgHiJkLmNoP',
 
         // Enable reCAPTCHA to protect mailing list subscription forms from bots

@@ -2,7 +2,9 @@
 
 ## 3.13.0 - 2026-12-04
 
-- GeoIP lookups now use HTTPS to securely send requests to ipstack.
+- Added IPinfo Lite as the default GeoIP provider for new installations. Sites with GeoIP already enabled continue to use IPstack.
+- Added IPinfo Core as a GeoIP provider for sites with a paid IPinfo plan.
+- IPstack GeoIP lookups now use HTTPS.
 
 ## 3.12.1 - 2026-12-02
 

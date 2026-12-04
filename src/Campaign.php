@@ -202,7 +202,7 @@ class Campaign extends Plugin
     /**
      * @inheritdoc
      */
-    public string $schemaVersion = '3.12.0';
+    public string $schemaVersion = '3.13.0';
 
     /**
      * @inheritdoc

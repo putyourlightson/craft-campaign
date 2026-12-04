@@ -9,8 +9,7 @@ use Craft;
 use craft\helpers\Json;
 use DateTime;
 use DeviceDetector\DeviceDetector;
-use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\GuzzleException;
 use putyourlightson\campaign\Campaign;
 use putyourlightson\campaign\elements\ContactElement;
 use putyourlightson\campaign\records\ContactRecord;
@@ -67,13 +66,27 @@ class ContactActivityHelper
     /**
      * Gets geolocation based on IP address.
      */
-    public static function getGeoIp(int $timeout = 5): ?array
+    public static function getGeoIp(int $timeout = 1): ?array
     {
         if (self::$geoIp !== null) {
             return self::$geoIp;
         }
 
-        if (Craft::$app->getRequest()->getIsConsoleRequest()) {
+        $request = Craft::$app->getRequest();
+        if ($request->getIsConsoleRequest()) {
+            return null;
+        }
+
+        $ip = $request->getUserIP();
+        if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
+            return null;
+        }
+
+        $settings = Campaign::$plugin->settings;
+        $ipinfoCore = $settings->geoIpProvider === 'ipinfoCore';
+        $ipinfo = $ipinfoCore || $settings->geoIpProvider === 'ipinfoLite';
+        $apiKey = $ipinfo ? $settings->getIpinfoApiToken() : $settings->getIpstackApiKey();
+        if ($apiKey === '') {
             return null;
         }
 
@@ -82,36 +95,54 @@ class ContactActivityHelper
             'connect_timeout' => $timeout,
         ]);
 
+        $geoIp = null;
         try {
-            $ip = Craft::$app->getRequest()->getUserIP();
-            $apiKey = Campaign::$plugin->settings->getIpstackApiKey();
-
-            $response = $client->get('https://api.ipstack.com/' . $ip . '?access_key=' . $apiKey);
+            $response = $ipinfo
+                ? $client->get('https://api.ipinfo.io/' . ($ipinfoCore ? 'lookup/' : 'lite/') . $ip, [
+                    'headers' => ['Authorization' => 'Bearer ' . $apiKey],
+                    'allow_redirects' => false,
+                ])
+                : $client->get('https://api.ipstack.com/' . $ip, ['query' => ['access_key' => $apiKey]]);
 
             if ($response->getStatusCode() == 200) {
                 $geoIp = Json::decodeIfJson($response->getBody());
             }
-        } catch (ClientException|ConnectException $exception) {
-            Campaign::$plugin->log('GeoIP lookup failed: ' . $exception->getMessage(), [], Logger::LEVEL_ERROR);
+        } catch (GuzzleException) {
+            Campaign::$plugin->log('GeoIP lookup failed.', [], Logger::LEVEL_ERROR);
 
             return null;
         }
 
+        if ($ipinfoCore) {
+            $geoIp = $geoIp['geo'] ?? null;
+        }
+
         // If country is empty then return null
-        if (empty($geoIp['country_code'])) {
+        if (!is_array($geoIp) || empty($geoIp['country_code'])) {
             return null;
+        }
+
+        if ($ipinfo && !$ipinfoCore) {
+            if (empty($geoIp['country'])) {
+                return null;
+            }
+
+            return self::$geoIp = [
+                'countryCode' => $geoIp['country_code'],
+                'countryName' => $geoIp['country'],
+            ];
         }
 
         self::$geoIp = [
             'continentCode' => $geoIp['continent_code'] ?? '',
-            'continentName' => $geoIp['continent_name'] ?? '',
+            'continentName' => $geoIp[$ipinfoCore ? 'continent' : 'continent_name'] ?? '',
             'countryCode' => $geoIp['country_code'],
-            'countryName' => $geoIp['country_name'] ?? '',
+            'countryName' => $geoIp[$ipinfoCore ? 'country' : 'country_name'] ?? '',
             'regionCode' => $geoIp['region_code'] ?? '',
-            'regionName' => $geoIp['region_name'] ?? '',
+            'regionName' => $geoIp[$ipinfoCore ? 'region' : 'region_name'] ?? '',
             'city' => $geoIp['city'] ?? '',
-            'postCode' => $geoIp['zip_code'] ?? '',
-            'timeZone' => $geoIp['time_zone']['id'] ?? '',
+            'postCode' => $geoIp[$ipinfoCore ? 'postal_code' : 'zip_code'] ?? '',
+            'timeZone' => ($ipinfoCore ? $geoIp['timezone'] ?? null : $geoIp['time_zone']['id'] ?? null) ?? '',
         ];
 
         return self::$geoIp;

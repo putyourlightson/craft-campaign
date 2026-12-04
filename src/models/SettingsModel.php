@@ -244,7 +244,17 @@ class SettingsModel extends Model
     public bool $geoIp = false;
 
     /**
-     * @var string|null The ipstack.com API key
+     * @var string The GeoIP provider
+     */
+    public string $geoIpProvider = 'ipinfoLite';
+
+    /**
+     * @var string|null The IPinfo API token
+     */
+    public ?string $ipinfoApiToken = null;
+
+    /**
+     * @var string|null The IPstack API key
      */
     public ?string $ipstackApiKey = null;
 
@@ -329,7 +339,9 @@ class SettingsModel extends Model
             [['fromNamesEmails'], 'validateFromNamesEmails', 'when' => fn(SettingsModel $model) => !$model->useCraftEmailSettings],
             [['sendoutJobBatchSize'], 'integer', 'min' => 1],
             [['sendoutJobBatchDelay'], 'integer', 'min' => 0],
-            [['ipstackApiKey'], 'required', 'when' => fn(SettingsModel $model) => $model->geoIp],
+            [['geoIpProvider'], 'in', 'range' => ['ipinfoLite', 'ipinfoCore', 'ipstack']],
+            [['ipinfoApiToken'], 'required', 'when' => fn(SettingsModel $model) => $model->geoIp && in_array($model->geoIpProvider, ['ipinfoLite', 'ipinfoCore'], true)],
+            [['ipstackApiKey'], 'required', 'when' => fn(SettingsModel $model) => $model->geoIp && $model->geoIpProvider === 'ipstack'],
             [['reCaptchaSiteKey', 'reCaptchaSecretKey', 'reCaptchaErrorMessage'], 'required', 'when' => fn(SettingsModel $model) => $model->reCaptcha],
             [['turnstileSiteKey', 'turnstileSecretKey', 'turnstileErrorMessage'], 'required', 'when' => fn(SettingsModel $model) => $model->turnstile],
         ];
@@ -345,7 +357,9 @@ class SettingsModel extends Model
         // Set the field labels
         $labels['apiKey'] = Craft::t('campaign', 'API Key');
         $labels['fromNamesEmails'] = Craft::t('campaign', 'From Names and Emails');
-        $labels['ipstackApiKey'] = Craft::t('campaign', 'ipstack.com API Key');
+        $labels['geoIpProvider'] = Craft::t('campaign', 'GeoIP Provider');
+        $labels['ipinfoApiToken'] = Craft::t('campaign', 'IPinfo API Token');
+        $labels['ipstackApiKey'] = Craft::t('campaign', 'IPstack API Key');
         $labels['reCaptchaSiteKey'] = Craft::t('campaign', 'reCAPTCHA Site Key');
         $labels['reCaptchaSecretKey'] = Craft::t('campaign', 'reCAPTCHA Secret Key');
         $labels['reCaptchaErrorMessage'] = Craft::t('campaign', 'reCAPTCHA Error Message');
@@ -397,13 +411,21 @@ class SettingsModel extends Model
     }
 
     /**
-     * Returns the parsed ipstack.com API key.
+     * Returns the parsed IPstack API key.
      *
      * @since 2.16.0
      */
     public function getIpstackApiKey(): string
     {
         return App::parseEnv($this->ipstackApiKey) ?? '';
+    }
+
+    /**
+     * Returns the parsed IPinfo API token.
+     */
+    public function getIpinfoApiToken(): string
+    {
+        return App::parseEnv($this->ipinfoApiToken) ?? '';
     }
 
     /**

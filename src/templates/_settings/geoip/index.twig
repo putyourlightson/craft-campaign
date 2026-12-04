@@ -28,27 +28,68 @@
         errors: settings.getErrors('geoIp')
     }) }}
 
-    {{ forms.autosuggestField({
+    {{ forms.selectField({
         disabled: readOnly,
-        label: "ipstack.com API Key"|t('campaign'),
-        instructions: "The ipstack.com API key for your account."|t('campaign'),
-        warning: (config.ipstackApiKey is defined ? macros.configWarning('ipstackApiKey')),
-        id: 'geoIpA',
-        name: 'ipstackApiKey',
-        suggestEnvVars: true,
-        value: settings.ipstackApiKey,
-        errors: settings.getErrors('ipstackApiKey')
+        label: 'GeoIP Provider'|t('campaign'),
+        instructions: 'Campaign sends the IP address to the selected provider to look up its location.'|t('campaign'),
+        warning: (config.geoIpProvider is defined ? macros.configWarning('geoIpProvider')),
+        id: 'geoIpProvider',
+        name: 'geoIpProvider',
+        value: settings.geoIpProvider,
+        options: {ipinfoLite: 'IPinfo Lite', ipinfoCore: 'IPinfo Core', ipstack: 'IPstack'},
+        errors: settings.getErrors('geoIpProvider'),
+        toggle: true,
+        targetPrefix: '.geoIpProvider-',
     }) }}
 
-    <p>
-        <em>
-            {{ 'Create and view your ipstack.com API key at {link}'|t('campaign', { link: '
-                <a href="https://ipstack.com/dashboard" class="go" target="_blank" rel="noopener">
-                    ipstack.com/dashboard
-                </a>'
-            })|raw }}
-        </em>
-    </p>
+    <div class="geoIpProvider-ipinfoLite geoIpProvider-ipinfoCore {{ settings.geoIpProvider in ['ipinfoLite', 'ipinfoCore'] ? '' : 'hidden' }}">
+        {{ forms.autosuggestField({
+            disabled: readOnly,
+            label: 'IPinfo API Token'|t('campaign'),
+            instructions: 'Use an API token from your IPinfo account. IPinfo Core requires a paid plan.'|t('campaign'),
+            warning: (config.ipinfoApiToken is defined ? macros.configWarning('ipinfoApiToken')),
+            id: 'ipinfoApiToken',
+            name: 'ipinfoApiToken',
+            suggestEnvVars: true,
+            value: settings.ipinfoApiToken,
+            errors: settings.getErrors('ipinfoApiToken'),
+        }) }}
+
+        <p>
+            <em>
+                {{ 'Create and view your IPinfo API token at {link}'|t('campaign', { link: '
+                    <a href="https://ipinfo.io/dashboard/token" class="go" target="_blank" rel="noopener">
+                        ipinfo.io/dashboard/token
+                    </a>'
+                })|raw }}
+            </em>
+        </p>
+
+    </div>
+
+    <div class="geoIpProvider-ipstack {{ settings.geoIpProvider == 'ipstack' ? '' : 'hidden' }}">
+        {{ forms.autosuggestField({
+            disabled: readOnly,
+            label: "IPstack API Key"|t('campaign'),
+            instructions: "The IPstack API key for your account."|t('campaign'),
+            warning: (config.ipstackApiKey is defined ? macros.configWarning('ipstackApiKey')),
+            id: 'ipstackApiKey',
+            name: 'ipstackApiKey',
+            suggestEnvVars: true,
+            value: settings.ipstackApiKey,
+            errors: settings.getErrors('ipstackApiKey'),
+        }) }}
+
+        <p>
+            <em>
+                {{ 'Create and view your IPstack API key at {link}'|t('campaign', { link: '
+                    <a href="https://ipstack.com/dashboard" class="go" target="_blank" rel="noopener">
+                        ipstack.com/dashboard
+                    </a>'
+                })|raw }}
+            </em>
+        </p>
+    </div>
 
 
 {% endblock %}

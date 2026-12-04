@@ -316,6 +316,8 @@ class SettingsController extends BaseSettingsController
 
         // Set the simple stuff
         $settings->geoIp = $this->request->getBodyParam('geoIp', $settings->geoIp);
+        $settings->geoIpProvider = $this->request->getBodyParam('geoIpProvider', $settings->geoIpProvider);
+        $settings->ipinfoApiToken = $this->request->getBodyParam('ipinfoApiToken', $settings->ipinfoApiToken);
         $settings->ipstackApiKey = $this->request->getBodyParam('ipstackApiKey', $settings->ipstackApiKey);
 
         // Save it
