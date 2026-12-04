@@ -26,7 +26,7 @@ return [
         //'testMode' => false,
 
         // An API key to use for triggering tasks and notifications (min. 16 characters)
-        //'apiKey' => 'aBcDeFgHiJkLmNoP',
+        //'apiKey' => '$CAMPAIGN_API_KEY',
 
         // Whether one-click unsubscribe headers should be added to emails.
         //'addOneClickUnsubscribeHeaders' => true,
@@ -47,13 +47,13 @@ return [
         //'validateWebhookRequests' => true,
 
         // A webhook signing secret provided by MailerSend to validate incoming webhook requests
-        //'mailersendWebhookSigningSecret' => 'aBcDeFgHiJkLmNoP123',
+        //'mailersendWebhookSigningSecret' => '$MAILERSEND_WEBHOOK_SIGNING_SECRET',
 
         // A webhook signing key provided by Mailgun to validate incoming webhook requests
-        //'mailgunWebhookSigningKey' => 'key-aBcDeFgHiJkLmNoP',
+        //'mailgunWebhookSigningKey' => '$MAILGUN_WEBHOOK_SIGNING_KEY',
 
         // A webhook verification key provided by SendGrid to validate incoming webhook requests
-        //'sendgridWebhookVerificationKey' => 'aBcDeFgHiJkLmNoP123==',
+        //'sendgridWebhookVerificationKey' => '$SENDGRID_WEBHOOK_VERIFICATION_KEY',
 
         // The allowed IP addresses for incoming webhook requests from Elastic Email
         //'elasticEmailAllowedIpAddresses' => [
@@ -94,7 +94,7 @@ return [
         //'transportType' => 'putyourlightson\sendgrid\mail\SendgridAdapter',
 
         // The transport type’s settings
-        //'transportSettings' => ['apiKey' => 'aBcDeFgHiJkLmNoP'],
+        //'transportSettings' => ['apiKey' => '$SENDGRID_API_KEY'],
 
         // Default notification contact IDs
         //'defaultNotificationContactIds' => [1],
@@ -148,16 +148,16 @@ return [
         //'ipinfoApiToken' => '$IPINFO_API_TOKEN',
 
         // The IPstack API key
-        //'ipstackApiKey' => 'aBcDeFgHiJkLmNoP',
+        //'ipstackApiKey' => '$IPSTACK_API_KEY',
 
         // Enable reCAPTCHA to protect mailing list subscription forms from bots
         //'reCaptcha' => false,
 
         // The reCAPTCHA site key
-        //'reCaptchaSiteKey' => 'aBcDeFgHiJkLmNoP',
+        //'reCaptchaSiteKey' => '$RECAPTCHA_SITE_KEY',
 
         // The reCAPTCHA secret key
-        //'reCaptchaSecretKey' => 'aBcDeFgHiJkLmNoP',
+        //'reCaptchaSecretKey' => '$RECAPTCHA_SECRET_KEY',
 
         // The reCAPTCHA error message
         //'reCaptchaErrorMessage' => 'Your form submission was blocked. Please go back and verify that you are human.',
