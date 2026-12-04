@@ -36,7 +36,7 @@
         id: 'geoIpProvider',
         name: 'geoIpProvider',
         value: settings.geoIpProvider,
-        options: {ipinfoLite: 'IPinfo Lite', ipinfoCore: 'IPinfo Core', ipstack: 'IPstack'},
+        options: {ipinfoLite: 'IPinfo Lite', ipinfoCore: 'IPinfo Core, Plus or Max'|t('campaign'), ipstack: 'IPstack'},
         errors: settings.getErrors('geoIpProvider'),
         toggle: true,
         targetPrefix: '.geoIpProvider-',
@@ -46,7 +46,7 @@
         {{ forms.autosuggestField({
             disabled: readOnly,
             label: 'IPinfo API Token'|t('campaign'),
-            instructions: 'Use an API token from your IPinfo account. IPinfo Core requires a paid plan.'|t('campaign'),
+            instructions: 'Use an API token from your IPinfo account.'|t('campaign'),
             warning: (config.ipinfoApiToken is defined ? macros.configWarning('ipinfoApiToken')),
             id: 'ipinfoApiToken',
             name: 'ipinfoApiToken',
