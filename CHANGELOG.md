@@ -1,5 +1,9 @@
 # Release Notes for Campaign
 
+## 3.13.0 - 2026-12-04
+
+- GeoIP lookups now use HTTPS to securely send requests to ipstack.
+
 ## 3.12.1 - 2026-12-02
 
 - Fixed a bug in which new campaigns were enabled even when their campaign type’s default status was disabled.
