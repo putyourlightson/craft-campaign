@@ -348,8 +348,8 @@ class ContactElement extends Element
         return array_merge(parent::defineTableAttributes(), [
             'subscriptionStatus' => ['label' => Craft::t('campaign', 'Subscription Status')],
             'dateSubscribed' => ['label' => Craft::t('campaign', 'Date Subscribed')],
-            'country' => ['label' => Craft::t('campaign', 'Country')],
             'lastActivity' => ['label' => Craft::t('campaign', 'Last Activity')],
+            'country' => ['label' => Craft::t('campaign', 'Country')],
             'verified' => ['label' => Craft::t('campaign', 'Verified')],
         ]);
     }
@@ -365,8 +365,12 @@ class ContactElement extends Element
             $attributes[] = 'subscriptionStatus';
         }
 
-        $attributes[] = 'country';
+        if (str_starts_with($source, 'mailingList:')) {
+            $attributes[] = 'dateSubscribed';
+        }
+
         $attributes[] = 'lastActivity';
+        $attributes[] = 'country';
 
         return $attributes;
     }

@@ -1,7 +1,8 @@
 # Release Notes for Campaign
 
-## 3.13.0 - 2026-12-04
+## 3.13.0 - Unreleased
 
+- Added a `Date Subscribed` column to the contacts index when a mailing list is selected.
 - Added IPinfo Lite as the default GeoIP provider for new installations. Sites with GeoIP already enabled continue to use IPstack.
 - Added IPinfo Core as a GeoIP provider for sites with a paid IPinfo plan.
 - IPstack GeoIP lookups now use HTTPS.
