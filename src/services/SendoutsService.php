@@ -689,14 +689,15 @@ class SendoutsService extends Component
 
         /** @var AutomatedScheduleModel $schedule */
         $schedule = $sendout->getSchedule();
+        $subscriptionCutoff = $sendout->sendDate ?? $sendout->dateCreated;
 
         // Remove any contacts that do not meet the conditions
         foreach ($recipients as $key => $recipient) {
             $subscribedDateTime = DateTimeHelper::toDateTime($recipient['subscribed']);
-            $subscribedDateTimePlusDelay = $subscribedDateTime->modify('+' . $schedule->timeDelay . ' ' . $schedule->timeDelayInterval);
+            $subscribedDateTimePlusDelay = (clone $subscribedDateTime)->modify('+' . $schedule->timeDelay . ' ' . $schedule->timeDelayInterval);
 
-            // If subscribed date was before sendout was created or time plus delay has not yet passed
-            if ($subscribedDateTime < $sendout->dateCreated || !DateTimeHelper::isInThePast($subscribedDateTimePlusDelay)) {
+            // Compare the subscription date to the cutoff before applying the delay.
+            if ($subscribedDateTime < $subscriptionCutoff || !DateTimeHelper::isInThePast($subscribedDateTimePlusDelay)) {
                 unset($recipients[$key]);
             }
         }

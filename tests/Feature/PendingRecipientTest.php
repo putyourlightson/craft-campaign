@@ -1,7 +1,9 @@
 <?php
 
+use craft\helpers\Db;
 use putyourlightson\campaign\Campaign;
 use putyourlightson\campaign\elements\SendoutElement;
+use putyourlightson\campaign\records\ContactMailingListRecord;
 
 /**
  * Tests calculating the pending recipient count of sendouts.
@@ -12,6 +14,32 @@ test('A sendout’s pending recipient count equals the sum of its mailing list s
 
     expect(Campaign::$plugin->sendouts->getPendingRecipients($sendout))
         ->toHaveLength(1);
+});
+
+test('An automated sendout uses the start date as its subscription cutoff before applying the delay', function() {
+    $mailingList = createMailingList();
+    $sendout = createSendout(mailingListIds: [$mailingList->id], attributes: [
+        'sendDate' => new DateTime('@' . (time() - 48 * 3600)),
+    ]);
+    $sendout->sendoutType = 'automated';
+    $sendout->setSchedule(['timeDelay' => 2, 'timeDelayInterval' => 'hours']);
+
+    $eligibleContactIds = [];
+    foreach (['-1 hour' => false, '+0 hours' => true, '+47 hours' => false] as $offset => $eligible) {
+        $contact = createContact();
+        Campaign::$plugin->mailingLists->addContactInteraction($contact, $mailingList, 'subscribed');
+        $subscribed = (clone $sendout->sendDate)->modify($offset);
+        ContactMailingListRecord::updateAll(['subscribed' => Db::prepareDateForDb($subscribed)], [
+            'contactId' => $contact->id,
+            'mailingListId' => $mailingList->id,
+        ]);
+        if ($eligible) {
+            $eligibleContactIds[] = $contact->id;
+        }
+    }
+
+    $recipients = Campaign::$plugin->sendouts->getPendingRecipients($sendout);
+    expect(array_column($recipients, 'contactId'))->toBe($eligibleContactIds);
 });
 
 test('A sendout’s pending recipient count does not include complained contacts', function() {

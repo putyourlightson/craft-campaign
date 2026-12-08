@@ -6,6 +6,7 @@
 - Added IPinfo Lite as the default GeoIP provider for new installations. Sites with GeoIP already enabled continue to use IPstack.
 - Added IPinfo Core as a GeoIP provider for sites with a paid IPinfo plan.
 - IPstack GeoIP lookups now use HTTPS.
+- Automated sendouts now include contacts who subscribed on or after the configured `Start Date`.
 
 ## 3.12.1 - 2026-12-02
 
