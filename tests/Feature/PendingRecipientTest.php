@@ -3,6 +3,7 @@
 use craft\helpers\Db;
 use putyourlightson\campaign\Campaign;
 use putyourlightson\campaign\elements\SendoutElement;
+use putyourlightson\campaign\records\ContactCampaignRecord;
 use putyourlightson\campaign\records\ContactMailingListRecord;
 
 /**
@@ -61,6 +62,44 @@ test('A sendout’s pending recipient count does not include blocked contacts', 
 
     expect(Campaign::$plugin->sendouts->getPendingRecipientCount($sendout))
         ->toBe(0);
+});
+
+test('A singular sendout only counts and batches eligible pending contacts', function() {
+    $sentContact = createContact();
+    $sendout = createSendoutWithSubscribedContact($sentContact);
+    $sendout->sendoutType = 'singular';
+    $firstContact = createContact();
+    $secondContact = createContact();
+    $blockedContact = createContact(attributes: ['blocked' => new DateTime()]);
+    $bouncedContact = createContact(attributes: ['bounced' => new DateTime()]);
+    $complainedContact = createContact(attributes: ['complained' => new DateTime()]);
+    $trashedContact = createContact();
+    $missingContact = createContact();
+    $sendout->contactIds = [
+        $blockedContact->id,
+        $missingContact->id,
+        $sentContact->id,
+        $secondContact->id,
+        $bouncedContact->id,
+        $complainedContact->id,
+        $trashedContact->id,
+        $firstContact->id,
+    ];
+
+    Craft::$app->elements->deleteElement($trashedContact);
+    Craft::$app->elements->deleteElement($missingContact, true);
+    ContactCampaignRecord::updateAll(['sent' => Db::prepareDateForDb(new DateTime())], [
+        'sendoutId' => $sendout->id,
+        'contactId' => $sentContact->id,
+    ]);
+
+    $sendouts = Campaign::$plugin->sendouts;
+    expect($sendouts->getPendingRecipientCount($sendout))
+        ->toBe(2)
+        ->and(array_column($sendouts->getPendingRecipients($sendout), 'contactId'))
+        ->toBe([$secondContact->id, $firstContact->id])
+        ->and(array_column($sendouts->getPendingRecipients($sendout, 1), 'contactId'))
+        ->toBe([$secondContact->id]);
 });
 
 // https://github.com/putyourlightson/craft-campaign/issues/523

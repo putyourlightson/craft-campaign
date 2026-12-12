@@ -716,7 +716,17 @@ class SendoutsService extends Component
     {
         $recipients = [];
         $excludeContactIds = $this->getSentRecipientsQuery($sendout)->column();
-        $contactIds = array_diff($sendout->contactIds, $excludeContactIds);
+        $contactIds = array_diff($sendout->contactIds ?? [], $excludeContactIds);
+
+        if ($contactIds === []) {
+            return [];
+        }
+
+        $contactIds = ContactElement::find()
+            ->id(array_values($contactIds))
+            ->status(ContactElement::STATUS_ACTIVE)
+            ->fixedOrder()
+            ->ids();
 
         $contactIds = $this->filterContactIdsBySegments($sendout, $contactIds);
 

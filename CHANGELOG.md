@@ -1,5 +1,9 @@
 # Release Notes for Campaign
 
+## 3.13.1 - 2026-12-12
+
+- Fixed a bug in which singular sendouts could keep queuing batches when selected contacts had been deleted or could no longer receive email.
+
 ## 3.13.0 - 2026-12-08
 
 - Added a `Date Subscribed` column to the contacts index when a mailing list is selected.
