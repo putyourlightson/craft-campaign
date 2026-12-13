@@ -71,6 +71,17 @@ class SendoutJob extends BaseBatchedJob implements RetryableJobInterface
             return;
         }
 
+        $batchDelay = Campaign::$plugin->settings->sendoutJobBatchDelay;
+        if ($this->batchIndex > 0 && $batchDelay > 0) {
+            // Wait before Craft starts timing how long it takes to process recipients.
+            sleep($batchDelay);
+
+            $sendout = $this->getCurrentSendout();
+            if ($sendout === null || !$sendout->getIsSendable()) {
+                return;
+            }
+        }
+
         parent::execute($queue);
     }
 
@@ -80,13 +91,6 @@ class SendoutJob extends BaseBatchedJob implements RetryableJobInterface
     protected function beforeBatch(): void
     {
         Campaign::$plugin->sendouts->prepareSending($this->getCurrentSendout(), $this->batchIndex + 1);
-
-        if ($this->batchIndex > 0) {
-            $sendoutJobBatchDelay = Campaign::$plugin->settings->sendoutJobBatchDelay;
-            if ($sendoutJobBatchDelay > 0) {
-                sleep($sendoutJobBatchDelay);
-            }
-        }
     }
 
     /**

@@ -2,9 +2,10 @@
 
 ## 3.13.1 - 2026-12-12
 
+- Updated how Campaign tracks email opens.
 - Fixed a bug in which singular sendouts could keep queuing batches when selected contacts had been deleted or could no longer receive email.
 - Fixed a bug in which draft contacts could be included in mailing list sendout batches and cause sending to fail.
-- Updated how Campaign tracks email opens.
+- Fixed a bug in which a long delay between sendout batches could cause Campaign to send only one email per batch ([#577](https://github.com/putyourlightson/craft-campaign/issues/577)).
 
 ## 3.13.0 - 2026-12-08
 
