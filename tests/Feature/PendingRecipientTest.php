@@ -2,6 +2,7 @@
 
 use craft\helpers\Db;
 use putyourlightson\campaign\Campaign;
+use putyourlightson\campaign\elements\ContactElement;
 use putyourlightson\campaign\elements\SendoutElement;
 use putyourlightson\campaign\records\ContactCampaignRecord;
 use putyourlightson\campaign\records\ContactMailingListRecord;
@@ -15,6 +16,35 @@ test('A sendout’s pending recipient count equals the sum of its mailing list s
 
     expect(Campaign::$plugin->sendouts->getPendingRecipients($sendout))
         ->toHaveLength(1);
+});
+
+test('A mailing list subscriber becomes eligible for a sendout when their contact draft is published', function() {
+    $identifier = bin2hex(random_bytes(8));
+    $draft = new ContactElement(['email' => "draft-subscriber-$identifier@example.test"]);
+    expect(Craft::$app->getDrafts()->saveElementAsDraft($draft))->toBeTrue();
+
+    $mailingList = createMailingList(['slug' => "draft-subscribers-$identifier"]);
+    $sendout = createSendout(mailingListIds: [$mailingList->id]);
+    $plugin = Campaign::$plugin;
+    $plugin->mailingLists->addContactInteraction($draft, $mailingList, 'subscribed');
+
+    expect($plugin->sendouts->getPendingRecipientCount($sendout))
+        ->toBe(0)
+        ->and($plugin->sendouts->getPendingRecipients($sendout, 100))
+        ->toBe([]);
+
+    $contact = createContact();
+    $plugin->mailingLists->addContactInteraction($contact, $mailingList, 'subscribed');
+
+    expect(array_column($plugin->sendouts->getPendingRecipients($sendout, 1), 'contactId'))
+        ->toBe([$contact->id]);
+
+    Craft::$app->getDrafts()->applyDraft($draft);
+
+    expect($plugin->sendouts->getPendingRecipientCount($sendout))
+        ->toBe(2)
+        ->and(array_column($plugin->sendouts->getPendingRecipients($sendout), 'contactId'))
+        ->toBe([$draft->id, $contact->id]);
 });
 
 test('An automated sendout uses the start date as its subscription cutoff before applying the delay', function() {

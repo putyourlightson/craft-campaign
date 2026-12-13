@@ -7,6 +7,7 @@ namespace putyourlightson\campaign\services;
 
 use Craft;
 use craft\base\Component;
+use craft\db\Table;
 use craft\helpers\App;
 use craft\helpers\DateTimeHelper;
 use craft\helpers\Db;
@@ -621,6 +622,10 @@ class SendoutsService extends Component
                 'mailingListId' => $sendout->mailingListIds,
                 'subscriptionStatus' => 'subscribed',
             ]);
+
+        // A draft can have a subscription, but it only becomes a recipient when published.
+        $query->innerJoin(Table::ELEMENTS . ' contactElement', '[[contactElement.id]] = [[contactId]]')
+            ->andWhere(['contactElement.draftId' => null]);
 
         // Ensure contacts have not complained, bounced, or been blocked (in contact record)
         $query->innerJoin(ContactRecord::tableName() . ' contact', '[[contact.id]] = [[contactId]]')

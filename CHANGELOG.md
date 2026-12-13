@@ -3,6 +3,7 @@
 ## 3.13.1 - 2026-12-12
 
 - Fixed a bug in which singular sendouts could keep queuing batches when selected contacts had been deleted or could no longer receive email.
+- Fixed a bug in which draft contacts could be included in mailing list sendout batches and cause sending to fail.
 
 ## 3.13.0 - 2026-12-08
 
