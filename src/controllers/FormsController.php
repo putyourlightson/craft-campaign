@@ -12,6 +12,8 @@ use putyourlightson\campaign\elements\ContactElement;
 use putyourlightson\campaign\elements\MailingListElement;
 use putyourlightson\campaign\helpers\RecaptchaHelper;
 use putyourlightson\campaign\helpers\TurnstileHelper;
+use putyourlightson\campaign\models\PendingContactModel;
+use yii\web\BadRequestHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
@@ -38,13 +40,24 @@ class FormsController extends BaseMessageController
         }
 
         $email = $this->request->getRequiredParam('email');
+        if (!is_string($email)) {
+            throw new BadRequestHttpException('Invalid email address.');
+        }
 
         $contact = Campaign::$plugin->forms->createAndSubscribeContact($email, null, $mailingList, 'web', $this->request->getReferrer());
 
         if ($contact->hasErrors()) {
             $modelName = $contact instanceof ContactElement ? 'contact' : 'pendingContact';
+            $errors = $contact->getErrors();
+            $formModel = $contact instanceof ContactElement ? new ContactElement() : new PendingContactModel();
+            $formModel->email = $email;
+            $formModel->addErrors($errors);
 
-            return $this->asModelFailure($contact, Craft::t('campaign', 'Couldn’t save contact.'), $modelName);
+            return $this->asFailure(
+                Craft::t('campaign', 'Couldn’t save contact.'),
+                ['modelName' => $modelName, 'errors' => $errors],
+                [$modelName => $formModel],
+            );
         }
 
         $message = $mailingList->mailingListType->subscribeVerificationRequired ? Craft::t('campaign', 'Thank you for subscribing to the mailing list. Please check your email for a verification link.') : Craft::t('campaign', 'You have successfully subscribed to the mailing list.');
@@ -88,7 +101,7 @@ class FormsController extends BaseMessageController
         // Send verification email
         Campaign::$plugin->forms->sendVerifyUnsubscribeEmail($contact, $mailingList);
 
-        return $this->asModelSuccess($contact, '', 'contact');
+        return $this->asSuccess('', redirect: $this->getPostedRedirectUrl());
     }
 
     /**
@@ -111,7 +124,7 @@ class FormsController extends BaseMessageController
         // Send verification email
         Campaign::$plugin->forms->sendVerifyUnsubscribeAllEmail($contact);
 
-        return $this->asModelSuccess($contact, '', 'contact');
+        return $this->asSuccess('', redirect: $this->getPostedRedirectUrl());
     }
 
     /**
@@ -291,6 +304,10 @@ class FormsController extends BaseMessageController
     private function getContactFromParams(): ContactElement
     {
         $email = $this->request->getRequiredParam('email');
+        if (!is_string($email)) {
+            throw new BadRequestHttpException('Invalid email address.');
+        }
+
         $contact = Campaign::$plugin->contacts->getContactByEmail($email);
 
         if ($contact === null) {
@@ -306,6 +323,10 @@ class FormsController extends BaseMessageController
     private function getMailingListFromParams(): ?MailingListElement
     {
         $mailingListSlug = $this->request->getRequiredBodyParam('mailingList');
+        if (!is_string($mailingListSlug)) {
+            throw new BadRequestHttpException('Invalid mailing list.');
+        }
+
         $siteId = $this->request->getBodyParam('siteId');
 
         return Campaign::$plugin->mailingLists->getMailingListBySlug($mailingListSlug, $siteId);
@@ -351,7 +372,7 @@ class FormsController extends BaseMessageController
         $cid = $this->request->getParam('cid');
         $uid = $this->request->getParam('uid');
 
-        if ($cid === null) {
+        if (!is_string($cid) || !is_string($uid)) {
             return null;
         }
 
@@ -362,7 +383,7 @@ class FormsController extends BaseMessageController
         }
 
         // Verify UID
-        if ($uid === null || $contact->uid !== $uid) {
+        if ($contact->uid !== $uid) {
             return null;
         }
 

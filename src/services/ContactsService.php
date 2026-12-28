@@ -90,11 +90,20 @@ class ContactsService extends Component
             return null;
         }
 
-        /** @var ContactElement|null */
-        return ContactElement::find()
-            ->cid($cid)
+        // Compare stored CIDs exactly, even when the database uses a case-insensitive collation.
+        /** @var ContactElement[] $contacts */
+        $contacts = ContactElement::find()
+            ->andWhere(['cid' => $cid])
             ->status(null)
-            ->one();
+            ->all();
+
+        foreach ($contacts as $contact) {
+            if ($contact->cid === $cid) {
+                return $contact;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -108,7 +117,7 @@ class ContactsService extends Component
 
         /** @var ContactElement|null */
         return ContactElement::find()
-            ->email($email)
+            ->andWhere(['email' => $email])
             ->status(null)
             ->trashed($trashed)
             ->one();

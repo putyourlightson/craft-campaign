@@ -10,6 +10,26 @@ use putyourlightson\campaign\services\FormsService;
  * Tests interacting with contacts via forms.
  */
 
+test('Signup validates the submitted email before sending verification', function() {
+    $mailingList = createMailingList(['slug' => 'signup-validation']);
+    $formsService = Mockery::mock(FormsService::class)->makePartial();
+    $formsService->shouldNotReceive('sendVerifySubscribeEmail');
+
+    $contact = $formsService->createAndSubscribeContact('invalid-address', [], $mailingList);
+
+    expect($contact->hasErrors('email'))->toBeTrue();
+});
+
+test('A mailing list lookup requires a slug', function() {
+    $mailingList = createMailingList(['slug' => 'signup-list-lookup']);
+    $mailingLists = Campaign::$plugin->mailingLists;
+
+    expect($mailingLists->getMailingListBySlug($mailingList->slug, $mailingList->siteId)?->id)
+        ->toBe($mailingList->id)
+        ->and($mailingLists->getMailingListBySlug('', $mailingList->siteId))
+        ->toBeNull();
+});
+
 test('A verify subscribe email is sent to a pending contact on subscribe', function() {
     $mailingList = createMailingList();
     $pendingContactRecord = createPendingContactRecord($mailingList->id);

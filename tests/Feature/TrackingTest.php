@@ -5,6 +5,7 @@
  */
 
 use putyourlightson\campaign\Campaign;
+use putyourlightson\campaign\records\ContactRecord;
 use putyourlightson\campaign\records\LinkRecord;
 
 beforeEach(function() {
@@ -53,6 +54,29 @@ test('Sendout clicks are tracked on the campaign and link and register an open',
         ->toBe(1)
         ->and($campaign->opens)
         ->toBe(1);
+});
+
+test('Tracking leaves contact activity unchanged when the contact was not a recipient', function() {
+    $contact = createContact();
+    $sendout = createSendout();
+    $link = createLinkRecord($sendout->campaignId);
+
+    Campaign::$plugin->tracker->open($contact, $sendout);
+    Campaign::$plugin->tracker->click($contact, $sendout, $link);
+
+    expect(ContactRecord::findOne($contact->id)->lastActivity)->toBeNull();
+});
+
+test('Tracking attributes a click only to a link in the sendout’s campaign', function() {
+    $contact = createContact();
+    $sendout = createSendoutWithSubscribedContact($contact);
+    $otherLink = createLinkRecord(createCampaign()->id);
+
+    Campaign::$plugin->tracker->click($contact, $sendout, $otherLink);
+
+    expect(LinkRecord::findOne($otherLink->id)->clicks)->toBe(0)
+        ->and(Campaign::$plugin->campaigns->getCampaignById($sendout->campaignId)->clicks)->toBe(0)
+        ->and(ContactRecord::findOne($contact->id)->lastActivity)->toBeNull();
 });
 
 test('Unsubscribes are tracked on the campaign and update the contact’s mailing list status', function() {

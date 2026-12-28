@@ -57,13 +57,17 @@ class MailingListsService extends Component
      */
     public function getMailingListBySlug(string $mailingListSlug, ?int $siteId = null): ?MailingListElement
     {
+        if ($mailingListSlug === '') {
+            return null;
+        }
+
         if ($siteId === null) {
             $siteId = Craft::$app->getSites()->getCurrentSite()->id;
         }
 
         /** @var MailingListElement|null */
         return MailingListElement::find()
-            ->slug($mailingListSlug)
+            ->andWhere(['slug' => $mailingListSlug])
             ->siteId($siteId)
             ->one();
     }
