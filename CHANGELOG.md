@@ -1,5 +1,14 @@
 # Release Notes for Campaign
 
+## 2.19.11 - 2026-12-28
+
+- IPstack GeoIP lookups now use HTTPS.
+- Fixed a bug in which users could view, save or delete segments without Campaign Pro.
+- Fixed a [high-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) information disclosure vulnerability.
+- Fixed [moderate-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) authorisation bypass vulnerabilities.
+- Fixed a [moderate-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) unauthorised contact modification vulnerability.
+- Fixed [low-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) tracking integrity vulnerabilities.
+
 ## 2.19.10 - 2026-11-05
 
 - Fixed a bug in which contacts imported across multiple batches could be missing from search results ([#574](https://github.com/putyourlightson/craft-campaign/issues/574)).

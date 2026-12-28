@@ -67,7 +67,7 @@ class TrackerController extends BaseMessageController
 
         $url = $linkRecord->url;
 
-        if ($contact && $sendout) {
+        if ($contact && $sendout && $linkRecord->campaignId === $sendout->campaignId) {
             // Track click
             Campaign::$plugin->tracker->click($contact, $sendout, $linkRecord);
 
@@ -163,7 +163,7 @@ class TrackerController extends BaseMessageController
     {
         $cid = $this->request->getParam('cid');
 
-        if ($cid === null) {
+        if (!is_string($cid)) {
             return null;
         }
 
@@ -177,7 +177,7 @@ class TrackerController extends BaseMessageController
     {
         $sid = $this->request->getParam('sid');
 
-        if ($sid === null) {
+        if (!is_string($sid)) {
             return null;
         }
 
@@ -191,7 +191,7 @@ class TrackerController extends BaseMessageController
     {
         $lid = $this->request->getParam('lid');
 
-        if ($lid === null) {
+        if (!is_string($lid)) {
             return null;
         }
 

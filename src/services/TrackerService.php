@@ -6,6 +6,7 @@
 namespace putyourlightson\campaign\services;
 
 use craft\base\Component;
+use craft\db\ActiveQuery;
 use putyourlightson\campaign\Campaign;
 use putyourlightson\campaign\elements\ContactElement;
 use putyourlightson\campaign\elements\MailingListElement;
@@ -33,6 +34,10 @@ class TrackerService extends Component
      */
     public function open(ContactElement $contact, SendoutElement $sendout): void
     {
+        if (!$this->recipientQuery($contact, $sendout)->exists()) {
+            return;
+        }
+
         // Add contact interaction to campaign
         Campaign::$plugin->campaigns->addContactInteraction($contact, $sendout, 'opened');
 
@@ -45,6 +50,10 @@ class TrackerService extends Component
      */
     public function click(ContactElement $contact, SendoutElement $sendout, LinkRecord $linkRecord): void
     {
+        if ($linkRecord->campaignId !== $sendout->campaignId || !$this->recipientQuery($contact, $sendout)->exists()) {
+            return;
+        }
+
         // Add contact interaction to campaign
         Campaign::$plugin->campaigns->addContactInteraction($contact, $sendout, 'clicked', $linkRecord);
 
@@ -58,12 +67,7 @@ class TrackerService extends Component
     public function unsubscribe(ContactElement $contact, SendoutElement $sendout): ?MailingListElement
     {
         /** @var ContactCampaignRecord|null $contactCampaignRecord */
-        $contactCampaignRecord = ContactCampaignRecord::find()
-            ->where([
-                'contactId' => $contact->id,
-                'sendoutId' => $sendout->id,
-            ])
-            ->one();
+        $contactCampaignRecord = $this->recipientQuery($contact, $sendout)->one();
 
         if ($contactCampaignRecord === null) {
             return null;
@@ -100,5 +104,13 @@ class TrackerService extends Component
         }
 
         return $mailingList;
+    }
+
+    private function recipientQuery(ContactElement $contact, SendoutElement $sendout): ActiveQuery
+    {
+        return ContactCampaignRecord::find()->where([
+            'contactId' => $contact->id,
+            'sendoutId' => $sendout->id,
+        ]);
     }
 }

@@ -359,6 +359,16 @@ class SettingsModel extends Model
     }
 
     /**
+     * Returns whether a request value matches the configured API key.
+     */
+    public function isValidApiKey(mixed $key): bool
+    {
+        $apiKey = $this->getApiKey();
+
+        return is_string($key) && !empty($apiKey) && hash_equals($apiKey, $key);
+    }
+
+    /**
      * Returns the parsed MailerSend webhook signing secret.
      *
      * @since 2.16.0

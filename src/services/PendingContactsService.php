@@ -105,20 +105,24 @@ class PendingContactsService extends Component
 
         // Get contact if it exists
         $contact = Campaign::$plugin->contacts->getContactByEmail($pendingContact->email);
+        if ($contact !== null && $contact->email !== $pendingContact->email) {
+            return null;
+        }
 
         if ($contact === null) {
             // Get trashed contact
             $contact = Campaign::$plugin->contacts->getContactByEmail($pendingContact->email, true);
+            if ($contact !== null && $contact->email !== $pendingContact->email) {
+                return null;
+            }
 
             // If no contact found or trashed contact could not be restored
             if ($contact === null || !Craft::$app->getElements()->restoreElement($contact)) {
-                $contact = new ContactElement();
+                $contact = new ContactElement(['email' => $pendingContact->email]);
             }
         }
 
         $contact->verified = new DateTime();
-
-        $contact->email = $pendingContact->email;
 
         // Set field values
         $contact->setFieldValues(Json::decode($pendingContact->fieldData));

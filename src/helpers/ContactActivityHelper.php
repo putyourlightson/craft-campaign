@@ -86,8 +86,7 @@ class ContactActivityHelper
             $ip = Craft::$app->getRequest()->getUserIP();
             $apiKey = Campaign::$plugin->settings->getIpstackApiKey();
 
-            /** @noinspection HttpUrlsUsage */
-            $response = $client->get('http://api.ipstack.com/' . $ip . '?access_key=' . $apiKey);
+            $response = $client->get('https://api.ipstack.com/' . $ip . '?access_key=' . $apiKey);
 
             if ($response->getStatusCode() == 200) {
                 $geoIp = Json::decodeIfJson($response->getBody());

@@ -22,6 +22,7 @@ use putyourlightson\campaign\helpers\SettingsHelper;
 use putyourlightson\campaign\helpers\StringHelper;
 use putyourlightson\campaign\models\PendingContactModel;
 use Twig\Error\Error;
+use yii\validators\EmailValidator;
 use yii\web\MethodNotAllowedHttpException;
 
 /**
@@ -152,13 +153,14 @@ class FormsService extends Component
      */
     public function createAndSubscribeContact(string $email, array|null $fieldValues, MailingListElement $mailingList, string $sourceType = null, string $source = null): ContactElement|PendingContactModel
     {
-        // Get contact if it exists
-        $contact = Campaign::$plugin->contacts->getContactByEmail($email);
-
-        if ($contact === null) {
-            $contact = new ContactElement();
-            $contact->email = $email;
+        $newContact = new ContactElement(['email' => $email]);
+        $emailValidator = new EmailValidator();
+        $emailValidator->validateAttribute($newContact, 'email');
+        if ($newContact->hasErrors()) {
+            return $newContact;
         }
+
+        $contact = Campaign::$plugin->contacts->getContactByEmail($email) ?? $newContact;
 
         // Disallow if blocked
         if ($contact->blocked !== null) {
@@ -187,7 +189,8 @@ class FormsService extends Component
 
             // Create pending contact
             $pendingContact = new PendingContactModel();
-            $pendingContact->email = $email;
+            // Send verification to the stored address if the lookup found an existing contact.
+            $pendingContact->email = $contact->email;
             $pendingContact->mailingListId = $mailingList->id;
             $pendingContact->source = $source;
             $pendingContact->fieldData = $contact->getSerializedFieldValues();

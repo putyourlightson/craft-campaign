@@ -53,9 +53,7 @@ class WebhookController extends Controller
     {
         // Verify API key
         $key = $this->request->getParam('key');
-        $apiKey = Campaign::$plugin->settings->getApiKey();
-
-        if ($key === null || empty($apiKey) || $key != $apiKey) {
+        if (!Campaign::$plugin->settings->isValidApiKey($key)) {
             throw new ForbiddenHttpException('Unauthorised access.');
         }
 
